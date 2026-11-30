@@ -86,7 +86,7 @@ export default function MergeDialog({
     }
   }, [family, right, options]);
   const conflictValue = (field: ProfileField, value: string) => {
-    if (field === "photo") return "Vorhandenes Foto";
+    if (field === "photo") return t("conflictPhoto");
     if (field === "gender")
       return value === "male"
         ? t("maleWord")
@@ -326,7 +326,10 @@ export default function MergeDialog({
                             {displayName(person)} ·{" "}
                             {profileFieldLabel(conflict.field)}
                             <select
-                              aria-label={`${profileFieldLabel(conflict.field)} von ${displayName(person)}`}
+                              aria-label={t("conflictFieldOf", {
+                                field: profileFieldLabel(conflict.field),
+                                name: displayName(person),
+                              })}
                               value={
                                 options.fieldChoices?.[conflict.leftId]?.[
                                   conflict.field

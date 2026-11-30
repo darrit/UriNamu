@@ -1,5 +1,12 @@
 # Verification status
 
+## Application version 0.15.2, 2026-11-30: translation completeness
+
+- Source scans for hard-coded text, a match of desktop messages against the catalogs, and a comparison of all catalog entries found untranslated texts: example family data, four desktop and two browser storage messages, the calendar export error, two merge assistant texts, default names for imported trees, the initial page title and the installer descriptions. These are fixed. The remaining intentional exceptions are the multilingual language screen, product and format names, sample names, German name particles read by the PDF import and internal protocol errors.
+- Production browser build: an automated pass opened 40 areas (first-run hints, four tree views, three person menus, members, profile, calendar, export, library, merge, history, settings, seven guide chapters, build information, import and export dialogs) and searched visible text and text attributes for common German words and umlauts. English, Japanese and Korean had no hits, also not in the generated `.ics` text. The German control run had many hits.
+- Not opened in that pass: confirmation and error dialogs, photo cropping, the dynasty and death dialogs, merging with a second tree and the review of a read PDF. Their texts are covered by the source scans only. The desktop app, its native dialogs and installers were not run.
+- Passed: TypeScript check, 192 frontend/model tests, nine version/release tests, production web build, version consistency, 17 Rust tests without default features and `cargo check` with all features.
+
 ## Application version 0.15.1, 2026-11-30: calendar, guide and translations
 
 - Passed on Windows: TypeScript check, 189 frontend/model tests, nine version/release tests, the production web build, application version consistency, 17 Rust tests without default features, and `cargo check` with all features.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.2 — 2026-11-30
+
+- Load the example family with its tree name, places and notes in the selected language, also in the guide pictures.
+- Translate the messages for a wrong password or damaged file, a missing stored photo, failed encryption and failed browser saving, and the error after a failed calendar export.
+- Translate the existing-photo choice and a screen-reader label in the merge assistant, and the default name for imported trees without a name.
+- Use a neutral page title before a language is chosen and English installer descriptions.
+
 ## 0.15.1 — 2026-11-30
 
 - Add a Calendar chapter with five illustrated steps to the in-app guide, and a first-run hint that points to the calendar, in all four languages.

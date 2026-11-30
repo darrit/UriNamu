@@ -900,7 +900,7 @@ pub fn decrypt(text: &str, password: &str) -> Result<Family> {
     let mut v: Value = serde_json::from_slice(plain.as_ref()).map_err(err)?;
     if old {
         v["version"] = 2.into();
-        v["name"] = "Familie Testfamiliea".into();
+        v["name"] = "Meine Familie".into();
         let mut unions = Vec::new();
         if let Some(map) = v["relationships"].as_object() {
             for (id, u) in map {
@@ -1036,7 +1036,7 @@ mod desktop {
                 import_family
             ])
             .run(tauri::generate_context!())
-            .expect("UriNamu konnte nicht gestartet werden.");
+            .expect("UriNamu could not start.");
     }
 }
 #[cfg(feature = "desktop")]

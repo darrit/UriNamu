@@ -355,7 +355,7 @@ export function normalize(raw: unknown): Family {
   if (!r || !Array.isArray(r.members)) throw Error(t("errNoFamily"));
   const f: Family = {
     version: 2,
-    name: r.name || "Familie Testfamiliea",
+    name: r.name || t("defaultFamily"),
     members: r.members.map((p) => ({
       ...newPerson(),
       ...p,

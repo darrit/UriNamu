@@ -40,7 +40,6 @@ import {
   BookOpen,
 } from "lucide-react";
 import {
-  normalize,
   validate,
   assignMarriage,
   updatePerson,
@@ -56,7 +55,7 @@ import { desktop, revision } from "./storage";
 import Tree from "./Tree";
 import { Portrait } from "./Portrait";
 import { tidyLayout } from "./layout";
-import demo from "./demo.json";
+import { exampleFamily } from "./exampleFamily";
 import { localeTag, shown, t, text, timeOptions } from "./i18n";
 import { useAppController } from "./useAppController";
 
@@ -242,7 +241,7 @@ export default function App() {
               </button>
               <button
                 disabled={busy}
-                onClick={() => commit(normalize(demo), "logDemoLoaded")}
+                onClick={() => commit(exampleFamily(), "logDemoLoaded")}
               >
                 {t("exploreDemo")}
               </button>

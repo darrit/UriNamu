@@ -28,7 +28,7 @@ import {
 } from "./calendarViews";
 import type { Family } from "./domain";
 import { dateLabel } from "./dates";
-import { t } from "./i18n";
+import { shown as translated, t } from "./i18n";
 import { buildIcs } from "./ics";
 import { exportFileName, saveIcsFile } from "./saveFile";
 import { desktop } from "./storage";
@@ -140,7 +140,7 @@ export default function CalendarPage({
       }
     } catch (error) {
       setExporting(false);
-      onError(`${t("calExportFailed")} ${String(error)}`);
+      onError(`${t("calExportFailed")} ${translated(String(error))}`);
     } finally {
       setSaving(false);
     }

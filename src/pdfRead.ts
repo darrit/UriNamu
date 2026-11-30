@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { normalize, type Family } from "./domain";
 import { parseChart, type ChartItem, type ChartLine } from "./pdfChart";
 import { parseFramedChart, type ChartBox } from "./pdfFramedChart";
@@ -87,7 +88,7 @@ export async function readPdf(
     Math.min(pageCount, PAGE_LIMIT),
   );
   const text = extracted.text;
-  const fallbackName = familyNameFromFile(fileName) || "Familie";
+  const fallbackName = familyNameFromFile(fileName) || t("defaultFamily");
   const chart =
     parseFramedChart(
       extracted.items,
@@ -111,7 +112,7 @@ export async function readPdf(
     );
   const parsed = chart
     ? { family: chart, truncated: false }
-    : parseGenericFamily(text, familyNameFromFile(fileName) || "Familie");
+    : parseGenericFamily(text, familyNameFromFile(fileName) || t("defaultFamily"));
   const visible = text
     .replace(/urinamu(?:\s+\d+\s*\/\s*\d+)?/gi, " ")
     .replace(/\d+\s*\/\s*\d+/g, " ");

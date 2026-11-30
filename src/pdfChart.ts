@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { newPerson, normalize, unionKey, type Family, type Union } from "./domain";
 
 export type ChartItem = { x: number; y: number; text: string };
@@ -56,7 +57,7 @@ export function parseChart(items: ChartItem[], fallbackName: string, lines: Char
   try {
     return normalize({
       version: 2,
-      name: (title?.text.replace(/^Tafel\s+/i, "").trim() || fallbackName).slice(0, 100) || "Familie",
+      name: (title?.text.replace(/^Tafel\s+/i, "").trim() || fallbackName).slice(0, 100) || t("defaultFamily"),
       members: cards.map((card) => ({
         ...newPerson(),
         id: card.id,

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { newPerson, normalize, unionKey, type Family, type Union } from "./domain";
 import { validDate, definitelyBefore, dateBounds } from "./dates";
 
@@ -174,7 +175,7 @@ export function parseGenericFamily(
       truncated,
       family: normalize({
         version: 2,
-        name: name.trim().slice(0, 100) || "Familie",
+        name: name.trim().slice(0, 100) || t("defaultFamily"),
         members: people.map((person) => ({
           ...newPerson(),
           id: person.id,

@@ -29,7 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import demoFile from "./demo.json";
+import { exampleFamily } from "./exampleFamily";
 import crest from "./assets/guide-crest.png";
 import DateField from "./DateField";
 import FilePick from "./FilePick";
@@ -61,13 +61,13 @@ import {
   OverviewTable,
   ViewTabs,
 } from "./calendarViews";
-import { getLocale, localeTag, t, timeOptions } from "./i18n";
+import { getLocale, localeTag, t, timeOptions, type Locale } from "./i18n";
 
 const idle = () => {};
 const refuse = async () => false;
 
 function guideFamily(ids: string[]): Family {
-  const full = normalize(structuredClone(demoFile) as Family);
+  const full = exampleFamily();
   return normalize({
     version: 2,
     name: full.name,
@@ -84,33 +84,53 @@ function guideFamily(ids: string[]): Family {
   });
 }
 
-const testav = guideFamily(["9"]);
-const household = guideFamily(["3", "4", "7"]);
-const testcg = guideFamily(["1"]);
-const scattered: Family = structuredClone(household);
-for (const person of scattered.members) {
-  const spot =
-    person.id === "3"
-      ? { x: 20, y: 30 }
-      : person.id === "4"
-        ? { x: 460, y: 210 }
-        : { x: 70, y: 460 };
-  person.positions = { tapestry: spot };
-}
-const tidied = tidyLayout(structuredClone(household), "tapestry", false);
-const divorced: Family = structuredClone(household);
-for (const union of divorced.unions) {
-  union.status = "separated";
-  union.marriage = "divorced";
-}
-const dynasty = guideFamily(["3", "7", "5"]);
-const founder = dynasty.members.find((person) => person.id === "3");
-if (founder) {
-  founder.dynasty = {
-    name: "Testfamiliea",
-    corner: "left",
-    logo: crest,
+function buildSamples() {
+  const testav = guideFamily(["9"]);
+  const household = guideFamily(["3", "4", "7"]);
+  const testcg = guideFamily(["1"]);
+  const scattered: Family = structuredClone(household);
+  for (const person of scattered.members) {
+    const spot =
+      person.id === "3"
+        ? { x: 20, y: 30 }
+        : person.id === "4"
+          ? { x: 460, y: 210 }
+          : { x: 70, y: 460 };
+    person.positions = { tapestry: spot };
+  }
+  const tidied = tidyLayout(structuredClone(household), "tapestry", false);
+  const divorced: Family = structuredClone(household);
+  for (const union of divorced.unions) {
+    union.status = "separated";
+    union.marriage = "divorced";
+  }
+  const dynasty = guideFamily(["3", "7", "5"]);
+  const founder = dynasty.members.find((person) => person.id === "3");
+  if (founder) {
+    founder.dynasty = {
+      name: "Testfamiliea",
+      corner: "left",
+      logo: crest,
+    };
+  }
+  return {
+    testav,
+    household,
+    testcg,
+    scattered,
+    tidied,
+    divorced,
+    dynasty,
+    calendarDates: familyDates(calendarSample()),
   };
+}
+
+const sampleCache = new Map<Locale, ReturnType<typeof buildSamples>>();
+/** Built when first shown, so that places and notes use the active language. */
+function samples() {
+  let built = sampleCache.get(getLocale());
+  if (!built) sampleCache.set(getLocale(), (built = buildSamples()));
+  return built;
 }
 
 /** The example family with varied dates, so that every kind of entry appears. */
@@ -141,7 +161,6 @@ function calendarSample(): Family {
   };
 }
 
-const calendarDates = familyDates(calendarSample());
 /** A fixed day, so that the ages in the pictures do not change. */
 const calendarToday = "2026-03-01";
 const calendarMonth = { year: 2026, month: 3 };
@@ -184,7 +203,7 @@ export function GuideCalendarMonth() {
       <MonthGrid
         shown={calendarMonth}
         occurrences={monthOccurrences(
-          calendarDates,
+          samples().calendarDates,
           calendarMonth.year,
           calendarMonth.month,
         )}
@@ -210,7 +229,7 @@ export function GuideCalendarList() {
     <Still>
       <div className="calendar-list">
         <OverviewTable
-          rows={personRows(calendarDates, allDates)}
+          rows={personRows(samples().calendarDates, allDates)}
           filter={allDates}
           today={calendarToday}
           onOpen={idle}
@@ -221,7 +240,7 @@ export function GuideCalendarList() {
 }
 
 export function GuideCalendarExport() {
-  const selected = filterDates(calendarDates, allDates);
+  const selected = filterDates(samples().calendarDates, allDates);
   const count = selected.filter(hasDay).length;
   return (
     <div className="guide-shots">
@@ -444,18 +463,18 @@ export function GuideExportChoice() {
 export function GuidePortrait() {
   return (
     <div className="guide-shots">
-      <GuideTree family={testav} layout="tapestry" variant="card" />
-      <GuideTree family={testav} layout="tapestry" variant="card drag" />
+      <GuideTree family={samples().testav} layout="tapestry" variant="card" />
+      <GuideTree family={samples().testav} layout="tapestry" variant="card drag" />
     </div>
   );
 }
 
 export function GuideFamily() {
-  return <GuideTree family={household} layout="tapestry" variant="wide" showLinkPorts />;
+  return <GuideTree family={samples().household} layout="tapestry" variant="wide" showLinkPorts />;
 }
 
 export function GuideMenu({
-  family = testav,
+  family = samples().testav,
   personId = "9",
 }: {
   family?: Family;
@@ -589,7 +608,7 @@ export function GuideMenu({
 export function GuideMenuShot() {
   return (
     <div className="guide-shots">
-      <GuideTree family={testav} layout="tapestry" variant="card" />
+      <GuideTree family={samples().testav} layout="tapestry" variant="card" />
       <GuideMenu />
     </div>
   );
@@ -623,7 +642,7 @@ export function GuidePartner() {
         {t("showPartnerSlots")}
       </label>
       <GuideTree
-        family={testav}
+        family={samples().testav}
         layout="tapestry"
         variant="slot"
         showPartnerSlots
@@ -643,7 +662,7 @@ export function GuideLayouts() {
     <div className="guide-shots">
       {layouts.map(([layout, label]) => (
         <figure key={layout} className="guide-preview">
-          <GuideTree family={household} layout={layout} variant="thumb" />
+          <GuideTree family={samples().household} layout={layout} variant="thumb" />
           <figcaption>{t(label)}</figcaption>
         </figure>
       ))}
@@ -655,11 +674,11 @@ export function GuideTidy() {
   return (
     <div className="guide-shots">
       <figure className="guide-preview">
-        <GuideTree family={scattered} layout="tapestry" variant="thumb" />
+        <GuideTree family={samples().scattered} layout="tapestry" variant="thumb" />
         <figcaption>{t("guidePreviewBefore")}</figcaption>
       </figure>
       <figure className="guide-preview">
-        <GuideTree family={tidied} layout="tapestry" variant="thumb" />
+        <GuideTree family={samples().tidied} layout="tapestry" variant="thumb" />
         <figcaption>{t("guidePreviewAfter")}</figcaption>
       </figure>
     </div>
@@ -667,15 +686,15 @@ export function GuideTidy() {
 }
 
 export function GuideDynasty() {
-  return <GuideTree family={dynasty} layout="tapestry" variant="wide" />;
+  return <GuideTree family={samples().dynasty} layout="tapestry" variant="wide" />;
 }
 
 export function GuideDeceased() {
-  return <GuideTree family={testcg} layout="tapestry" variant="card" />;
+  return <GuideTree family={samples().testcg} layout="tapestry" variant="card" />;
 }
 
 export function GuideStillCard({ layout = "tapestry" }: { layout?: Layout } = {}) {
-  return <GuideTree family={testav} layout={layout} variant="card" />;
+  return <GuideTree family={samples().testav} layout={layout} variant="card" />;
 }
 
 function GuidePersonForm({
@@ -841,12 +860,12 @@ export function GuideNewMember() {
 
 export function GuideProfile() {
   return (
-    <GuidePersonForm person={testav.members[0]} editing={false} fresh={false} />
+    <GuidePersonForm person={samples().testav.members[0]} editing={false} fresh={false} />
   );
 }
 
 export function GuideMemberRow() {
-  const person = testav.members[0];
+  const person = samples().testav.members[0];
   return (
     <div className="guide-sheet" aria-hidden="true">
       <button type="button" className="member-row" tabIndex={-1}>
@@ -866,8 +885,8 @@ export function GuideMemberRow() {
 export function GuidePartnerMenu() {
   return (
     <div className="guide-shots">
-      <GuideTree family={household} layout="tapestry" variant="wide" />
-      <GuideMenu family={household} personId="3" />
+      <GuideTree family={samples().household} layout="tapestry" variant="wide" />
+      <GuideMenu family={samples().household} personId="3" />
     </div>
   );
 }
@@ -883,17 +902,17 @@ export function GuideAncestors() {
           <Plus size={23} /> {t("addAncestor")}
         </button>
       </div>
-      <GuideTree family={testav} layout="tapestry" variant="card" />
+      <GuideTree family={samples().testav} layout="tapestry" variant="card" />
     </div>
   );
 }
 
 export function GuideDivorce() {
-  return <GuideTree family={divorced} layout="tapestry" variant="wide" />;
+  return <GuideTree family={samples().divorced} layout="tapestry" variant="wide" />;
 }
 
 export function GuideRemoveAsk() {
-  const name = displayName(testav.members[0]);
+  const name = displayName(samples().testav.members[0]);
   return (
     <div className="guide-shots">
       <div className="guide-sheet" aria-hidden="true">
@@ -912,7 +931,7 @@ export function GuideRemoveAsk() {
         <h3>{t("descendantsTitle")}</h3>
         <p>
           {t("descendantsBody", {
-            name: displayName(household.members.find((p) => p.id === "3")!),
+            name: displayName(samples().household.members.find((p) => p.id === "3")!),
             count: 1,
             people: t("descendantOne"),
           })}
@@ -934,13 +953,13 @@ export function GuideSearchHit() {
   return (
     <div className="guide-shots">
       <GuideSearch value="Testbr" />
-      <GuideTree family={household} layout="tapestry" variant="wide" query="Testbr" />
+      <GuideTree family={samples().household} layout="tapestry" variant="wide" query="Testbr" />
     </div>
   );
 }
 
 export function GuideDynastyForm() {
-  const menuFamily = structuredClone(household);
+  const menuFamily = structuredClone(samples().household);
   const testce = menuFamily.members.find((person) => person.id === "3");
   if (testce) {
     testce.dynasty = { name: "Testfamiliea", corner: "left", logo: crest };
@@ -992,7 +1011,7 @@ export function GuideLibrary() {
       <div className="tree-row">
         <button type="button" tabIndex={-1}>
           <span>
-            <strong>Familie Testfamiliea</strong>
+            <strong>{t("demoFamilyName")}</strong>
             <small>
               {t("membersOpen", { count: 3, suffix: t("openNow") })}
             </small>
@@ -1031,8 +1050,8 @@ export function GuideLibrary() {
 }
 
 export function GuideMergePreview() {
-  const testce = household.members.find((person) => person.id === "3")!;
-  const testam = household.members.find((person) => person.id === "4")!;
+  const testce = samples().household.members.find((person) => person.id === "3")!;
+  const testam = samples().household.members.find((person) => person.id === "4")!;
   const row = (person: typeof testce) => (
     <div key={person.id}>
       <span>

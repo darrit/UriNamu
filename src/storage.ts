@@ -101,11 +101,11 @@ async function writeWeb(
     };
     tx.onerror = () => {
       db.close();
-      reject(Error("Speichern fehlgeschlagen: " + tx.error));
+      reject(Error(`${t("errStorageFailed")} ${tx.error ?? ""}`.trim()));
     };
     tx.onabort = () => {
       db.close();
-      reject(Error("Speichern abgebrochen."));
+      reject(Error(t("errStorageAborted")));
     };
   });
 }
@@ -336,9 +336,12 @@ export async function importFamily(password: string): Promise<Family | null> {
     multiple: false,
     filters: [{ name: t("fileFilter"), extensions: ["urinamu", "wurzeln"] }],
   });
-  return path
-    ? normalize(await invoke("import_family", { path, password }))
-    : null;
+  if (!path) return null;
+  const family = normalize(await invoke("import_family", { path, password }));
+  // Old prototype files have no tree name. The desktop side fills in a German one.
+  if (path.endsWith(".wurzeln") && family.name === "Meine Familie")
+    family.name = t("defaultFamily");
+  return family;
 }
 export const imageByteLimit = 50 * 1024 * 1024;
 export async function fitLogo(file: File): Promise<string> {
