@@ -73,7 +73,9 @@ export function GuideSpotlight({ beat }: { beat: GuideBeat }) {
     const measure = () => {
       const expand = header?.querySelector(".head-toggle");
       const targets =
-        beat === "empty"
+        beat === "calendar"
+          ? [document.querySelector(".shell > aside [data-guide-calendar]")]
+          : beat === "empty"
           ? [header?.querySelector("#add-member") ?? expand]
           : beat === "layouts"
             ? [

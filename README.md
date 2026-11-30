@@ -21,7 +21,8 @@ If your platform has no installer available, see [Build installers](#build-insta
 1. Choose **Deutsch**, **English**, **日本語**, or **한국어** when UriNamu first asks for a language. You can change it later in **Settings**.
 2. Select **Start your own family** to begin with an empty tree, or **Explore the example** to try the app with fictional people.
 3. Select **Add member** to create your first profile. Right-click a person to add ancestors, children, or a partner. Double-click a person to open their profile, then select the pencil to edit it.
-4. Open **Guide** in the sidebar for a walkthrough or **My family trees** to create and switch between trees.
+4. Open **Calendar** to see the family's dates.
+5. Open **Guide** in the sidebar for a walkthrough or **My family trees** to create and switch between trees.
 
 ### What you can do
 
@@ -29,11 +30,11 @@ If your platform has no installer available, see [Build installers](#build-insta
 - Record married and unmarried partnerships, separations and divorces. Children stay linked to their parents when a partnership ends.
 - Add ancestors and descendants across as many generations as your tree needs, up to 5,000 people per tree.
 - Switch between **Classic**, **Horizontal**, **Tapestry** and **Chart**. Drag people to arrange the tree, or select **Tidy** to arrange the current view by generation.
-- Open **Calendar** in the sidebar to see birthdays, wedding anniversaries and death anniversaries month by month, or all birth, wedding and death dates as an overview. **Export calendar (.ics)** saves them as yearly events for Google Calendar, Outlook and other calendar programs. Only complete dates become events; the file is not encrypted.
+- Open **Calendar** in the sidebar to see birthdays, wedding anniversaries and death anniversaries month by month, and jump from one to the next with **Next date**. The **Date overview** shows each person in one row with birth, marriage and death dates, age, years married and status. **Export calendar (.ics)** saves the anniversaries as yearly events for Google Calendar, Outlook and other calendar programs.
 - Use a dynasty to mark a line of descendants with a name and an optional image or coat of arms.
 - Merge two trees that share a couple recorded as married or divorced in both. Review matching people and resolve conflicts before saving the result as a new tree. Both original trees stay in your library.
 
-See the [user guide](docs/USER-GUIDE.md) for step-by-step instructions.
+See the [user guide](docs/USER-GUIDE.md) for step-by-step instructions, including the [calendar](docs/USER-GUIDE.md#calendar-date-overview-and-calendar-export).
 
 ## Save and share your data
 
@@ -42,6 +43,7 @@ Each tree has its own **Backup history**, with up to 100 saved states on the sam
 | Export option | When to use it |
 | --- | --- |
 | **As PDF** | Print or share a picture of the open tree. The option to embed unencrypted family data, including names, dates and notes, is on by default. Clear it to share only the rendered tree. PDF export also works in the browser preview. |
+| **Export calendar (.ics)**, on the **Calendar** page | Copy birthdays, wedding anniversaries and death anniversaries into another calendar. Only complete dates are included. The file is not encrypted. Works in the desktop app and browser preview. |
 | **As a UriNamu file** | Keep or share an encrypted copy with profiles, photos and relationships. Use a password of at least ten characters. In the desktop app, importing a `.urinamu` file or an older `.wurzeln` file adds a separate tree. |
 
 ## Run from source

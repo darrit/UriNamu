@@ -271,6 +271,7 @@ export default function App() {
             <button
               className={page === "calendar" ? "nav active" : "nav"}
               onClick={() => setPage("calendar")}
+              data-guide-calendar
             >
               <CalendarDays size={17} /> {t("navCalendar")}
             </button>

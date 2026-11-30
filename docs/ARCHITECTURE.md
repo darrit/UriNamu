@@ -12,8 +12,11 @@
 - `src/Modal.tsx`: shared native-dialog lifecycle and dismissal. Dialogs import it directly rather than importing the application entry component.
 - `src/Logo.tsx`, `LanguageScreen.tsx`, `Portrait.tsx`: shared presentation components; portraits do not depend on the interactive tree canvas.
 - `src/i18n.ts` handles language selection, substitutions and translation of stored messages. `src/locales/` contains the German, English, Japanese and Korean catalogs. The German catalog defines the shared message keys.
-- `src/guide.ts`, `GuidePanel.tsx`, `GuideScenes.tsx`: the guide beside the real controls.
-- `src/PdfJob.tsx`, `poster.ts`, `savePdf.ts`: render and save a PDF of the open tree. `src/pdfAttach.ts` embeds an unencrypted family snapshot when the export option is selected, without the original portrait or dynasty image files.
+- `src/guide.ts`, `GuidePanel.tsx`, `GuideScenes.tsx`, `GuideSpotlight.tsx`: the guide book, the first hints and the frame around the control each hint points to. Stored hint progress `4` means finished; the calendar hint is stored as `5` and shown before `4`, so that guides finished earlier stay finished.
+- `src/calendar.ts`: births, weddings and deaths derived from the family, filters, month occurrences, the next event day, and the one-row-per-person overview with status and years married. It stores nothing of its own.
+- `src/CalendarPage.tsx` holds the calendar page's state and export. `src/calendarViews.tsx` holds its presentational parts, which the guide also renders as pictures.
+- `src/ics.ts`: iCalendar (RFC 5545) output with yearly all-day events, escaping, 75-byte line folding, stable event IDs, a start no earlier than 1900 and last-day-of-February recurrence for 29 February.
+- `src/PdfJob.tsx`, `poster.ts`: render a PDF of the open tree. `src/saveFile.ts` saves PDF and calendar files, through the native `save_file` command or as a browser download. `src/pdfAttach.ts` embeds an unencrypted family snapshot when the export option is selected, without the original portrait or dynasty image files.
 - `src/storage.ts`: native Tauri calls, and a separate IndexedDB preview for browser checks.
 - `src-tauri/src/lib.rs`: validation again at the trust boundary, SQLite, photo files and cryptography.
 - `src-tauri/tauri.conf.json`: host, content security policy, packaging and window.

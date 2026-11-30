@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.1 — 2026-11-30
+
+- Add a Calendar chapter with five illustrated steps to the in-app guide, and a first-run hint that points to the calendar, in all four languages.
+- Mention the calendar in the guide steps about recording a death and about export, and list all four tree views in the first-run hint.
+- Replace sample names in the Korean guide that did not match its pictures, and avoid "1 years" in English calendar entries.
+- Document the calendar, date overview and .ics export in the user guide, README and architecture notes.
+
 ## 0.15.0 — 2026-11-30
 
 - Show the date overview as one compact table with a row per person: birth date, age, spouse, wedding date, years married, death date and status. For deceased people the status also shows whether they were married, widowed or divorced.

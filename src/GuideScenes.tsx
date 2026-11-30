@@ -1,4 +1,6 @@
 import {
+  CalendarDays,
+  CalendarPlus,
   ChevronUp,
   Columns3,
   Download,
@@ -26,6 +28,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import demoFile from "./demo.json";
 import crest from "./assets/guide-crest.png";
 import DateField from "./DateField";
@@ -42,6 +45,22 @@ import {
   type Person,
 } from "./domain";
 import { tidyLayout, type Layout } from "./layout";
+import {
+  allDates,
+  familyDates,
+  filterDates,
+  hasDay,
+  monthOccurrences,
+  personRows,
+} from "./calendar";
+import {
+  ExportInfo,
+  FilterBar,
+  MonthGrid,
+  MonthNavigator,
+  OverviewTable,
+  ViewTabs,
+} from "./calendarViews";
 import { getLocale, localeTag, t, timeOptions } from "./i18n";
 
 const idle = () => {};
@@ -92,6 +111,137 @@ if (founder) {
     corner: "left",
     logo: crest,
   };
+}
+
+/** The example family with varied dates, so that every kind of entry appears. */
+function calendarSample(): Family {
+  const family = guideFamily(["1", "2", "3", "4", "7"]);
+  const dates: Record<string, { born: string; died?: string }> = {
+    "1": { born: "1932-03-28", died: "2015-09-21" },
+    "2": { born: "1936-11-02" },
+    "3": { born: "1960-03-14" },
+    "4": { born: "1963-03-21" },
+    "7": { born: "1990-03-05" },
+  };
+  const weddings: Record<string, string> = {
+    "1|2": "1958-06-14",
+    "3|4": "1988-03-14",
+  };
+  return {
+    ...family,
+    members: family.members.map((person) => ({
+      ...person,
+      died: "",
+      ...dates[person.id],
+    })),
+    unions: family.unions.map((union) => ({
+      ...union,
+      marriedOn: weddings[union.id],
+    })),
+  };
+}
+
+const calendarDates = familyDates(calendarSample());
+/** A fixed day, so that the ages in the pictures do not change. */
+const calendarToday = "2026-03-01";
+const calendarMonth = { year: 2026, month: 3 };
+
+export function GuideCalendarNav() {
+  return <GuideNav icon={CalendarDays} label={t("navCalendar")} />;
+}
+
+/** A picture of real controls that can neither be clicked nor focused. */
+function Still({ children }: { children: ReactNode }) {
+  return (
+    <div className="guide-calendar" aria-hidden="true" inert>
+      {children}
+    </div>
+  );
+}
+
+export function GuideCalendarOpen() {
+  return (
+    <div className="guide-shots">
+      <GuideCalendarNav />
+      <Still>
+        <ViewTabs view="month" onView={idle} />
+      </Still>
+    </div>
+  );
+}
+
+export function GuideCalendarMonth() {
+  return (
+    <Still>
+      <MonthNavigator
+        shown={calendarMonth}
+        onStep={idle}
+        onShow={idle}
+        onToday={idle}
+        canJump
+        onJump={idle}
+      />
+      <MonthGrid
+        shown={calendarMonth}
+        occurrences={monthOccurrences(
+          calendarDates,
+          calendarMonth.year,
+          calendarMonth.month,
+        )}
+        today={calendarToday}
+        marked="2026-03-05"
+        onOpen={idle}
+      />
+    </Still>
+  );
+}
+
+export function GuideCalendarFilters() {
+  return (
+    <Still>
+      <GuideSearch />
+      <FilterBar filter={allDates} onChange={idle} />
+    </Still>
+  );
+}
+
+export function GuideCalendarList() {
+  return (
+    <Still>
+      <div className="calendar-list">
+        <OverviewTable
+          rows={personRows(calendarDates, allDates)}
+          filter={allDates}
+          today={calendarToday}
+          onOpen={idle}
+        />
+      </div>
+    </Still>
+  );
+}
+
+export function GuideCalendarExport() {
+  const selected = filterDates(calendarDates, allDates);
+  const count = selected.filter(hasDay).length;
+  return (
+    <div className="guide-shots">
+      <button type="button" className="primary guide-replica" tabIndex={-1}>
+        <CalendarPlus size={17} /> {t("calExport")}
+      </button>
+      <div className="guide-sheet" aria-hidden="true">
+        <h3>{t("calExportTitle")}</h3>
+        <ExportInfo count={count} skipped={selected.length - count} />
+        <div className="actions">
+          <button type="button" tabIndex={-1}>
+            {t("cancel")}
+          </button>
+          <button type="button" className="primary" tabIndex={-1}>
+            <CalendarPlus size={15} /> {t("calExportSave")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function GuideAddButton() {

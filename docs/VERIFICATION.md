@@ -1,5 +1,12 @@
 # Verification status
 
+## Application version 0.15.1, 2026-11-30: calendar, guide and translations
+
+- Passed on Windows: TypeScript check, 189 frontend/model tests, nine version/release tests, the production web build, application version consistency, 17 Rust tests without default features, and `cargo check` with all features.
+- Checked in the production browser build with the fictional example: the calendar hint of the first-run guide in German, English, Japanese and Korean; the five steps of the guide's Calendar chapter in all four languages; the calendar's date overview in English, Japanese and Korean; **Next date** in English and Japanese; and, in German with version 0.15.x, month view, date overview, entering a wedding date and the content of the generated `.ics` file.
+- Translations: automated comparison of all catalogs for missing or empty texts and placeholders; for the calendar, checks for unused new keys, wrong scripts and control names quoted in guide texts. Stale sample names in the Korean guide were corrected. Tests now guard placeholders, those sample names and the control names in the Calendar chapter. No native-speaker review of Japanese or Korean was done.
+- Not checked: the desktop save dialog for PDF and calendar files, importing an `.ics` file into Google Calendar, Outlook or another program, the current menu names of those programs, a native installer, and the Playwright regression scripts.
+
 ## CI pipeline repair, 2026-11-01
 
 - Workflow validation passed with actionlint 1.7.7 (official release archive checksum verified; ShellCheck was not available).

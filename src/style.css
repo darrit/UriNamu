@@ -2422,3 +2422,39 @@ aside .nav {
     margin: 0 24px;
   }
 }
+.guide-calendar {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+}
+.guide-calendar .tabs {
+  justify-self: start;
+}
+.guide-calendar .search {
+  justify-self: start;
+}
+.guide-calendar .calendar-filters,
+.guide-calendar .calendar-nav,
+.guide-calendar .calendar-list {
+  padding: 0;
+}
+.guide-calendar .calendar-grid {
+  margin: 0;
+}
+.guide-calendar .calendar-day {
+  min-height: 52px;
+}
+.guide-calendar .calendar-list table {
+  margin: 0;
+  font-size: 10px;
+}
+.guide-calendar .calendar-list th {
+  position: static;
+}
+.guide-calendar .calendar-list th,
+.guide-calendar .calendar-list td {
+  padding: 3px 4px;
+}

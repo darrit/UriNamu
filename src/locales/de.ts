@@ -531,7 +531,7 @@ export const de = {
   guideBeatMenuBody: "Rechtsklick auf das Porträt öffnet dieses Menü.",
   guideBeatLayoutsTitle: "Vier Ansichten",
   guideBeatLayoutsBody:
-    "Klassisch, Horizontal und Wandteppich stehen über der Fläche und zeigen denselben Baum. Zusammenrücken sitzt unten rechts auf der Fläche und ordnet die offene Ansicht nach Generationen.",
+    "Klassisch, Horizontal, Wandteppich und Tafel stehen über der Fläche und zeigen denselben Baum. Zusammenrücken sitzt unten rechts auf der Fläche und ordnet die offene Ansicht nach Generationen.",
   guideChapterPerson: "Erste Person",
   guideChapterMenu: "Menü",
   guideChapterCanvas: "Fläche",
@@ -601,7 +601,7 @@ export const de = {
     "Über dem Porträt liegen zwei leere Plätze, Beschriftung Vorfahre hinzufügen. Ein Klick auf einen Platz legt ein Elternteil an. Bei zwei Eltern steht im Menü „Eltern bereits vollständig“, die Plätze sind weg.",
   guideStepDeathTitle: "Als verstorben markieren",
   guideStepDeathBody:
-    "Das Porträt wird blass, das Band zeigt Geburts- und Sterbedatum. So sieht Testcg Testfamiliea aus.",
+    "Das Porträt wird blass, das Band zeigt Geburts- und Sterbedatum. So sieht Testcg Testfamiliea aus. Das Sterbedatum erscheint auch im Kalender: als jährlicher Todestag und in der Datenübersicht.",
   guideStepDivorceTitle: "Scheidung eintragen",
   guideStepDivorceBody:
     "Beide Personen bleiben. Die Linie wird als geschieden gezeichnet. Testbr bleibt das Kind von Testce und Testam.",
@@ -643,7 +643,7 @@ export const de = {
     "In der Seitenleiste. Jede Zeile ist ein gespeicherter Stand, Öffnen steht rechts. Der Klick stellt die Frage rechts daneben. Der aktuelle Stand bleibt im Verlauf erhalten. Es sind die letzten 100 Stände, Fotos eingeschlossen, auf diesem Rechner.",
   guideStepExportTitle: "Exportieren und Importieren",
   guideStepExportBody:
-    "Ganz oben: Importieren und Exportieren (hier umrandet). Importieren öffnet die Auswahl. Als PDF liest eine PDF auf diesem Rechner und zeigt danach die gefundenen Personen. Eine Tafel mit *, + und oo wird mit Paaren und Kindern gelesen. Beigelegte UriNamu-Daten gelten zuerst. Text stattdessen auslesen nimmt den Text, auch wenn die Daten unlesbar sind. Als neuen Stammbaum anlegen lässt die bisherige Familie liegen. Fotos aus der PDF werden keine Porträts. Als UriNamu-Datei öffnet das Fenster mit dem Passwort. Exportieren öffnet die andere Auswahl. Als PDF speichert den offenen Stammbaum als gewöhnliches PDF. Das Häkchen legt Namen, Daten und Notizen in die Datei, ohne Fotos. Als UriNamu-Datei öffnet das Fenster mit den beiden Passwortfeldern. Ohne das Passwort lässt sich die Datei nicht öffnen. In der Browser-Vorschau geht der Dateiaustausch nicht, nur in der installierten App. Das PDF geht auch in der Vorschau.",
+    "Ganz oben: Importieren und Exportieren (hier umrandet). Importieren öffnet die Auswahl. Als PDF liest eine PDF auf diesem Rechner und zeigt danach die gefundenen Personen. Eine Tafel mit *, + und oo wird mit Paaren und Kindern gelesen. Beigelegte UriNamu-Daten gelten zuerst. Text stattdessen auslesen nimmt den Text, auch wenn die Daten unlesbar sind. Als neuen Stammbaum anlegen lässt die bisherige Familie liegen. Fotos aus der PDF werden keine Porträts. Als UriNamu-Datei öffnet das Fenster mit dem Passwort. Exportieren öffnet die andere Auswahl. Als PDF speichert den offenen Stammbaum als gewöhnliches PDF. Das Häkchen legt Namen, Daten und Notizen in die Datei, ohne Fotos. Als UriNamu-Datei öffnet das Fenster mit den beiden Passwortfeldern. Ohne das Passwort lässt sich die Datei nicht öffnen. In der Browser-Vorschau geht der Dateiaustausch nicht, nur in der installierten App. Das PDF geht auch in der Vorschau. Geburtstage, Hochzeitstage und Todestage für andere Kalender (.ics) exportierst du nicht hier, sondern auf der Seite Kalender.",
   navCalendar: "Kalender",
   calEyebrow: "FAMILIENTERMINE",
   calTitle: "Geburts-, Hochzeits- & Todestage",
@@ -709,4 +709,16 @@ export const de = {
   calStateWidowed: "Verwitwet",
   calNextDate: "Nächster Termin",
   calColMarriageYears: "Ehejahre",
+  guideBeatCalendarTitle: "Der Kalender",
+  guideBeatCalendarBody: "In der Seitenleiste, unter Mitglieder, liegt Kalender (hier umrandet). Dort stehen Geburtstage, Hochzeitstage und Todestage im Monat, eine Datenübersicht mit einer Zeile pro Person und der Export als Kalenderdatei (.ics). Mehr dazu im Leitfaden im Kapitel Kalender.",
+  guideStepCalendarOpenTitle: "Kalender öffnen",
+  guideStepCalendarOpenBody: "Kalender steht in der Seitenleiste unter Mitglieder. Oben wechselst du zwischen Kalender (Monatsansicht) und Datenübersicht.",
+  guideStepCalendarMonthTitle: "Monat und Nächster Termin",
+  guideStepCalendarMonthBody: "Mit den Pfeilen, der Monatsliste oder dem Jahresfeld wählst du den Monat; Heute führt zum aktuellen Monat. Nächster Termin springt zum nächsten Tag mit Geburtstag, Hochzeitstag oder Todestag und rahmt ihn ein. Jeder weitere Klick geht einen Termintag weiter, auch ins nächste Jahr. Im aktuellen Monat beginnt die Suche heute, in einem anderen Monat an dessen Anfang. Ein Klick auf einen Eintrag öffnet das Profil, bei einem Hochzeitstag den Familienstand. Unter dem Raster steht der Monat noch einmal als Liste, mit Anzahl der Jahre. Termine vom 29. Februar stehen in anderen Jahren am 28.",
+  guideStepCalendarFilterTitle: "Anzeigen und Suchen",
+  guideStepCalendarFilterBody: "Unter Anzeigen blendest du Geburtstage, Hochzeitstage, Todestage, Verstorbene und Geschiedene Paare ein oder aus. Ohne Verstorbene fehlen im Kalender auch Hochzeitstage, bei denen jemand gestorben ist; in der Datenübersicht verschwinden die Zeilen Verstorbener, bei Lebenden bleibt die Ehe stehen. Die Suche filtert nach Namen. Beim Wechsel auf eine andere Seite stehen alle Häkchen wieder an.",
+  guideStepCalendarListTitle: "Datenübersicht",
+  guideStepCalendarListBody: "Eine Zeile pro Person: Name, Geburtsdatum, Alter, Verheiratet mit, Heiratsdatum, Ehejahre, Sterbedatum und Status. Mehrere Ehen stehen untereinander, geschiedene sind markiert. † 83 beim Alter ist das Sterbealter. Ehejahre zählen bis heute, mit † bis zum ersten Todesfall; – heißt, dass sie sich nicht berechnen lassen, etwa bei Geschiedenen oder unvollständigem Datum. Bei Verstorbenen nennt der Status auch, ob sie beim Tod verheiratet, verwitwet oder geschieden waren. Lässt sich die Reihenfolge der Todesfälle nicht sicher bestimmen, steht dort verheiratet. Die Häkchen Geburtstage, Hochzeitstage und Todestage blenden die zugehörigen Spalten aus. Sortierung ordnet nach Jahreslauf, Datum oder Name. Ein Klick auf den Namen öffnet das Profil, auf den Partner den Familienstand; dort trägst du das Heiratsdatum ein. Im Profil geht das auch unter Partnerschaften & Kinder.",
+  guideStepCalendarExportTitle: "Kalender exportieren",
+  guideStepCalendarExportBody: "Kalender exportieren (.ics) steht oben rechts auf der Seite. Jeder Termin ist ganztägig und wiederholt sich jährlich. Nur vollständige Daten werden Termine. Es gelten die Häkchen unter Anzeigen, nicht die Suche; Verstorbene und Geschiedene sind anfangs dabei. Termine vor 1900 beginnen im Kalender erst 1900, das echte Datum steht in der Beschreibung. Die Datei lässt sich in Google Kalender, Outlook und andere Kalenderprogramme importieren. Spätere Änderungen in UriNamu werden nicht übertragen. Nimm dafür einen eigenen Kalender, den du vor einem neuen Import leeren oder ersetzen kannst. Die Datei ist nicht verschlüsselt. Der Export geht in der App und in der Browser-Vorschau.",
 } as const;

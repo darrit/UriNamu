@@ -5,6 +5,12 @@ import type { GuideBeat } from "./guide";
 import {
   GuideAddButton,
   GuideAncestors,
+  GuideCalendarExport,
+  GuideCalendarFilters,
+  GuideCalendarList,
+  GuideCalendarMonth,
+  GuideCalendarNav,
+  GuideCalendarOpen,
   GuideCollapse,
   GuideDeceased,
   GuideDivorce,
@@ -46,6 +52,7 @@ const chapters = [
   "menu",
   "canvas",
   "dynasty",
+  "calendar",
   "trees",
   "keep",
 ] as const;
@@ -91,6 +98,7 @@ export function GuideBeatCard({
       {beat === "person" && <GuideStillCard layout={layout} />}
       {beat === "menu" && <GuideMenu />}
       {beat === "layouts" && <GuideLayouts />}
+      {beat === "calendar" && <GuideCalendarNav />}
       <p>{t(beatBody[beat])}</p>
       </div>
       <div className="actions">
@@ -276,6 +284,45 @@ export function GuideBook({
             </Step>
           </div>
         )}
+        {chapter === "calendar" && (
+          <div className="guide-steps">
+            <Step
+              stack
+              title={t("guideStepCalendarOpenTitle")}
+              body={t("guideStepCalendarOpenBody")}
+            >
+              <GuideCalendarOpen />
+            </Step>
+            <Step
+              stack
+              title={t("guideStepCalendarMonthTitle")}
+              body={t("guideStepCalendarMonthBody")}
+            >
+              <GuideCalendarMonth />
+            </Step>
+            <Step
+              stack
+              title={t("guideStepCalendarFilterTitle")}
+              body={t("guideStepCalendarFilterBody")}
+            >
+              <GuideCalendarFilters />
+            </Step>
+            <Step
+              stack
+              title={t("guideStepCalendarListTitle")}
+              body={t("guideStepCalendarListBody")}
+            >
+              <GuideCalendarList />
+            </Step>
+            <Step
+              stack
+              title={t("guideStepCalendarExportTitle")}
+              body={t("guideStepCalendarExportBody")}
+            >
+              <GuideCalendarExport />
+            </Step>
+          </div>
+        )}
         {chapter === "trees" && (
           <div className="guide-steps">
             <Step
@@ -345,6 +392,7 @@ const beatTitle: Record<GuideBeat, MessageKey> = {
   person: "guideBeatPersonTitle",
   menu: "guideBeatMenuTitle",
   layouts: "guideBeatLayoutsTitle",
+  calendar: "guideBeatCalendarTitle",
 };
 
 const beatBody: Record<GuideBeat, MessageKey> = {
@@ -352,6 +400,7 @@ const beatBody: Record<GuideBeat, MessageKey> = {
   person: "guideBeatPersonBody",
   menu: "guideBeatMenuBody",
   layouts: "guideBeatLayoutsBody",
+  calendar: "guideBeatCalendarBody",
 };
 
 const chapterLabel: Record<Chapter, MessageKey> = {
@@ -359,6 +408,7 @@ const chapterLabel: Record<Chapter, MessageKey> = {
   menu: "guideChapterMenu",
   canvas: "guideChapterCanvas",
   dynasty: "guideChapterDynasty",
+  calendar: "navCalendar",
   trees: "guideChapterTrees",
   keep: "guideChapterKeep",
 };
