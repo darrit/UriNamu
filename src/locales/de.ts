@@ -731,4 +731,5 @@ export const de = {
   errPhotoMissing: "Ein gespeichertes Foto fehlt. Bitte eine Sicherung wiederherstellen.",
   errEncryptFailed: "Verschlüsselung fehlgeschlagen.",
   errWrongPassword: "Passwort falsch oder Datei beschädigt.",
+  errGivenName: "Bitte einen Vornamen eingeben. Leerzeichen allein genügen nicht.",
 } as const;

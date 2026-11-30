@@ -121,6 +121,11 @@ export default function PersonEditor({
         onSubmit={async (e) => {
           e.preventDefault();
           setError("");
+          // The browser's "required" check accepts a field that holds only spaces.
+          if (!names.firstName.trim()) {
+            setError(t("errGivenName"));
+            return;
+          }
           try {
             const next = updatePerson(
               family,

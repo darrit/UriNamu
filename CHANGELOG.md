@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.3 — 2026-11-30
+
+- Require a real given name when saving a profile; spaces alone no longer count.
+- Store a given name, surname or birth name that holds only spaces as empty, also when loading or importing data.
+
 ## 0.15.2 — 2026-11-30
 
 - Load the example family with its tree name, places and notes in the selected language, also in the guide pictures.

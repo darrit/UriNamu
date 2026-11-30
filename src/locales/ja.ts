@@ -715,4 +715,5 @@ export const ja: Catalog = {
   errPhotoMissing: "保存された写真が見つかりません。バックアップを復元してください。",
   errEncryptFailed: "暗号化できませんでした。",
   errWrongPassword: "パスワードが違うか、ファイルが破損しています。",
+  errGivenName: "名を入力してください。空白だけでは登録できません。",
 };

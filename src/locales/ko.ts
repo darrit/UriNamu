@@ -706,4 +706,5 @@ export const ko: Catalog = {
   errPhotoMissing: "저장된 사진이 없습니다. 백업을 복원하세요.",
   errEncryptFailed: "암호화하지 못했습니다.",
   errWrongPassword: "비밀번호가 틀렸거나 파일이 손상되었습니다.",
+  errGivenName: "이름을 입력하세요. 공백만으로는 저장할 수 없습니다.",
 };

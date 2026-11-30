@@ -718,4 +718,5 @@ export const en: Catalog = {
   errPhotoMissing: "A stored photo is missing. Please restore a backup.",
   errEncryptFailed: "Encryption failed.",
   errWrongPassword: "Wrong password or damaged file.",
+  errGivenName: "Please enter a given name. Spaces alone are not enough.",
 };

@@ -14,7 +14,7 @@ Choose **Start your own family** or **Explore the example**. Demo people are fic
 
 ## People, names and dates
 
-Choose **Add member** to create a person. Enter the given name, the surname, and optionally the birth name. A nonempty birth name is displayed between the other names: `Testae Testbt (Testfamilieh) Testfamiliec`. Leaving it empty shows `Testae Testbt Testfamiliec` without parentheses. Older profiles remain readable; their existing names are used to initialize the new fields. When editing an older compound surname, check the given-name/surname split before saving.
+Choose **Add member** to create a person. Enter the given name, the surname, and optionally the birth name. The given name is required; spaces alone do not count. A surname or birth name that holds only spaces is saved as empty. A nonempty birth name is displayed between the other names: `Testae Testbt (Testfamilieh) Testfamiliec`. Leaving it empty shows `Testae Testbt Testfamiliec` without parentheses. Older profiles remain readable; their existing names are used to initialize the new fields. When editing an older compound surname, check the given-name/surname split before saving.
 
 For birth, death and wedding dates, choose **Full date**, **Year only** or **unknown** in the date field when available. Type a full date in the order shown in the field's example (German `DD.MM.YYYY`, English `MM/DD/YYYY`, Japanese `YYYY/MM/DD`, Korean `YYYY.MM.DD`) or use the calendar button. Choose **Year only** to enter four digits, such as `1985`. Dates display at the precision you entered. The examples in the fields are placeholders.
 

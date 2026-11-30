@@ -344,6 +344,15 @@ export function validate(f: Family): void {
     )
       throw Error(t("errParentsUnion"));
 }
+/** A name field holding only spaces counts as empty. */
+function withoutBlankNames<T extends Person>(p: T): T {
+  const cleaned = { ...p };
+  for (const key of ["firstName", "lastName", "birthName"] as const) {
+    const value = cleaned[key];
+    if (typeof value === "string" && !value.trim()) cleaned[key] = "";
+  }
+  return cleaned;
+}
 export function normalize(raw: unknown): Family {
   const r = raw as {
     version?: number;
@@ -358,7 +367,7 @@ export function normalize(raw: unknown): Family {
     name: r.name || t("defaultFamily"),
     members: r.members.map((p) => ({
       ...newPerson(),
-      ...p,
+      ...withoutBlankNames(p),
       gender: ["male", "female"].includes(p.gender) ? p.gender : "",
       appearance: p.appearance || "normal",
       photo: p.photo || "",
@@ -603,7 +612,9 @@ export function nameInputs(p: Pick<Person, "name" | "firstName" | "lastName">) {
     lastName: keep(p.lastName, parts.lastName),
   };
 }
-function storedPersonName<T extends Person>(p: T): T {
+function storedPersonName<T extends Person>(input: T): T {
+  const p = withoutBlankNames(input);
+  if (p.birthName) p.birthName = p.birthName.trim();
   const firstName = p.firstName?.trim();
   const lastName = p.lastName?.trim();
   if (!firstName && !lastName)
