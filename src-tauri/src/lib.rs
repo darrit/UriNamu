@@ -973,7 +973,7 @@ mod desktop {
         s.revision(id)
     }
     #[tauri::command]
-    fn save_pdf(request: tauri::ipc::Request<'_>) -> Result<()> {
+    fn save_file(request: tauri::ipc::Request<'_>) -> Result<()> {
         let header = request
             .headers()
             .get("x-path")
@@ -1032,7 +1032,7 @@ mod desktop {
                 list_revisions,
                 read_revision,
                 export_family,
-                save_pdf,
+                save_file,
                 import_family
             ])
             .run(tauri::generate_context!())

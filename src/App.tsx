@@ -2,6 +2,7 @@ import { TreeToolbar } from "./TreeToolbar";
 import { Logo } from "./Logo";
 import { Modal } from "./Modal";
 import { lines } from "./lines";
+import CalendarPage from "./CalendarPage";
 import PersonEditor from "./PersonEditor";
 import NameDialog from "./NameDialog";
 import Transfer from "./Transfer";
@@ -14,7 +15,7 @@ import LibraryDialog from "./LibraryDialog";
 import { GuideBeatCard, GuideBook } from "./GuidePanel";
 import { GuideSpotlight } from "./GuideSpotlight";
 import { PdfJob } from "./PdfJob";
-import { pdfFileName, savePdfFile } from "./savePdf";
+import { exportFileName, savePdfFile } from "./saveFile";
 import { nextGuideStep } from "./guide";
 import { dateLabel } from "./dates";
 import { lazy, Suspense } from "react";
@@ -34,6 +35,7 @@ import {
   Settings,
   Leaf,
   GitMerge,
+  CalendarDays,
   FolderTree,
   BookOpen,
 } from "lucide-react";
@@ -266,6 +268,12 @@ export default function App() {
               <Users size={17} /> {t("navMembers")}{" "}
               <small>{family.members.length}</small>
             </button>
+            <button
+              className={page === "calendar" ? "nav active" : "nav"}
+              onClick={() => setPage("calendar")}
+            >
+              <CalendarDays size={17} /> {t("navCalendar")}
+            </button>
             <div className="family-summary">
               <Leaf size={27} />
               <span>{t("ourTree")}</span>
@@ -308,17 +316,19 @@ export default function App() {
             </div>
           </aside>
           <main>
-            <TreeToolbar
-              toolsOpen={toolsOpen}
-              setToolsOpen={setToolsOpen}
-              busy={busy}
-              add={add}
-              layout={layout}
-              setLayout={setLayout}
-              setPage={setPage}
-              query={query}
-              setQuery={setQuery}
-            />
+            {page !== "calendar" && (
+              <TreeToolbar
+                toolsOpen={toolsOpen}
+                setToolsOpen={setToolsOpen}
+                busy={busy}
+                add={add}
+                layout={layout}
+                setLayout={setLayout}
+                setPage={setPage}
+                query={query}
+                setQuery={setQuery}
+              />
+            )}
             {page === "tree" ? (
               <Tree
                 key={canvasEpoch}
@@ -400,6 +410,23 @@ export default function App() {
                     />
                   )
                 }
+              />
+            ) : page === "calendar" ? (
+              <CalendarPage
+                family={family}
+                query={query}
+                setQuery={setQuery}
+                onOpen={(item) => {
+                  if (item.kind === "birth") {
+                    const person = family.members.find((p) => p.id === item.id);
+                    if (person) openPerson(person);
+                  } else {
+                    const union = family.unions.find((u) => u.id === item.id);
+                    if (union) setMarriageUnion(union);
+                  }
+                }}
+                onError={setError}
+                onNotice={setNotice}
               />
             ) : (
               <div className="member-grid">
@@ -670,7 +697,7 @@ export default function App() {
           includeData={pdfIncludeData}
           onProgress={(done, total) => setPdfStep({ done, total })}
           onDone={(bytes) => {
-            const name = pdfFileName(pdfFamily.name);
+            const name = exportFileName(pdfFamily.name, "pdf");
             void savePdfFile(name, bytes)
               .catch((error) => setError(String(error)))
               .finally(() => {

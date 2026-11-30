@@ -29,6 +29,7 @@ If your platform has no installer available, see [Build installers](#build-insta
 - Record married and unmarried partnerships, separations and divorces. Children stay linked to their parents when a partnership ends.
 - Add ancestors and descendants across as many generations as your tree needs, up to 5,000 people per tree.
 - Switch between **Classic**, **Horizontal**, **Tapestry** and **Chart**. Drag people to arrange the tree, or select **Tidy** to arrange the current view by generation.
+- Open **Calendar** in the sidebar to see birthdays and wedding anniversaries month by month, or all birth and wedding dates as an overview. **Export calendar (.ics)** saves them as yearly events for Google Calendar, Outlook and other calendar programs. Only complete dates become events; the file is not encrypted.
 - Use a dynasty to mark a line of descendants with a name and an optional image or coat of arms.
 - Merge two trees that share a couple recorded as married or divorced in both. Review matching people and resolve conflicts before saving the result as a new tree. Both original trees stay in your library.
 

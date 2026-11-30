@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 — 2026-11-30
+
+- Add a calendar page with a month view and an overview of all birth and wedding dates, filters for deceased people and divorced couples, and search.
+- Export birthdays and wedding anniversaries as a yearly recurring iCalendar (.ics) file for Google Calendar, Outlook and other calendar programs.
+
 ## 0.13.4 — 2026-11-10
 
 - Use the standard English date order (MM/DD/YYYY, 12-hour clock with am/pm) for English; typed English dates are read as month first.

@@ -47,7 +47,7 @@ export function useAppController() {
   const [layout, setLayout] = useState<Layout>("tapestry"),
     [focus, setFocus] = useState<string | null>(null),
     [query, setQuery] = useState(""),
-    [page, setPage] = useState<"tree" | "members">("tree"),
+    [page, setPage] = useState<"tree" | "members" | "calendar">("tree"),
     [editor, setEditor] = useState<EditorState | null>(null),
     [branch, setBranch] = useState<Union | null>(null),
     [transfer, setTransfer] = useState<"export" | "import" | null>(null),
