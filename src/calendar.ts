@@ -1,18 +1,21 @@
 import { displayName, isDeceased, type Family } from "./domain";
-import { validDate } from "./dates";
+import { definitelyBefore, validDate } from "./dates";
 
-/** One birth or wedding. `date` is YYYY-MM-DD, YYYY, or empty when unknown. */
+/** One birth, wedding or death. `date` is YYYY-MM-DD, YYYY, or empty when unknown. */
 export interface FamilyDate {
-  kind: "birth" | "wedding";
-  /** Person id for a birth, union id for a wedding. */
+  kind: "birth" | "wedding" | "death";
+  /** Union id for a wedding, otherwise person id. */
   id: string;
   names: string[];
+  /** Person ids in the order of the names. */
+  people: string[];
   date: string;
   /** Which of the names belong to someone who has died. */
   gone: boolean[];
   /** The person, or at least one partner, has died. */
   deceased: boolean;
-  /** Death date of a deceased person. Only set for births. */
+  /** Birth and death date of the person. Empty for weddings. */
+  born: string;
   died: string;
   divorced: boolean;
 }
@@ -20,6 +23,7 @@ export interface FamilyDate {
 export interface DateFilter {
   births: boolean;
   weddings: boolean;
+  deaths: boolean;
   deceased: boolean;
   divorced: boolean;
 }
@@ -27,6 +31,7 @@ export interface DateFilter {
 export const allDates: DateFilter = {
   births: true,
   weddings: true,
+  deaths: true,
   deceased: true,
   divorced: true,
 };
@@ -37,9 +42,11 @@ export function familyDates(family: Family): FamilyDate[] {
     kind: "birth",
     id: p.id,
     names: [displayName(p)],
+    people: [p.id],
     date: p.born,
     gone: [isDeceased(p)],
     deceased: isDeceased(p),
+    born: p.born,
     died: p.died,
     divorced: false,
   }));
@@ -51,25 +58,37 @@ export function familyDates(family: Family): FamilyDate[] {
         kind: "wedding",
         id: u.id,
         names: partners.map(displayName),
+        people: partners.map((p) => p.id),
         date: u.marriedOn ?? "",
         gone: partners.map(isDeceased),
         deceased: partners.some(isDeceased),
+        born: "",
         died: "",
         divorced: u.marriage === "divorced",
       };
     });
-  return [...births, ...weddings];
+  // Also covers people marked as deceased whose death date is unknown.
+  const deaths: FamilyDate[] = births
+    .filter((item) => item.deceased)
+    .map((item) => ({ ...item, kind: "death", date: item.died }));
+  return [...births, ...weddings, ...deaths];
 }
 
 /** Names as shown in lists and calendar entries, each deceased person marked with †. */
 export const dateTitle = (item: FamilyDate) =>
   item.names.map((name, i) => (item.gone[i] ? `${name} †` : name)).join(" & ");
 
+const filterKey = {
+  birth: "births",
+  wedding: "weddings",
+  death: "deaths",
+} as const;
+
 export function filterDates(items: FamilyDate[], filter: DateFilter, query = "") {
   const q = query.trim().toLocaleLowerCase();
   return items.filter(
     (item) =>
-      (item.kind === "birth" ? filter.births : filter.weddings) &&
+      filter[filterKey[item.kind]] &&
       (filter.deceased || !item.deceased) &&
       (filter.divorced || !item.divorced) &&
       (!q || item.names.some((name) => name.toLocaleLowerCase().includes(q))),
@@ -105,7 +124,7 @@ export interface Occurrence {
   years: number;
 }
 
-/** Births and anniversaries in one month (1–12), never before the original year. */
+/** Dates and their anniversaries in one month (1–12), never before the original year. */
 export function monthOccurrences(
   items: FamilyDate[],
   year: number,
@@ -167,4 +186,126 @@ export function sortDates(items: FamilyDate[], sort: DateSort) {
     if (x !== y) return x < y ? -1 : 1;
     return a.names.join(" ").localeCompare(b.names.join(" "));
   });
+}
+
+export interface Marriage {
+  wedding: FamilyDate;
+  partner: string;
+  partnerGone: boolean;
+  partnerDied: string;
+}
+
+export interface PersonRow {
+  /** The person's birth entry, which also carries the death date. */
+  person: FamilyDate;
+  /** Oldest first, undated last. */
+  marriages: Marriage[];
+  /** Marital status today, or at the time of death for a deceased person. */
+  status: "married" | "widowed" | "divorced" | "";
+}
+
+/**
+ * One row per person. Hiding deceased people keeps them as partners of the
+ * living; hiding divorced couples keeps both people in the list.
+ */
+export function personRows(
+  items: FamilyDate[],
+  filter: DateFilter,
+  query = "",
+  sort: DateSort = "calendar",
+): PersonRow[] {
+  const q = query.trim().toLocaleLowerCase();
+  const weddings = sortDates(
+    items.filter((item) => item.kind === "wedding"),
+    "date",
+  );
+  const deathDates = new Map(
+    items
+      .filter((item) => item.kind === "birth")
+      .map((item) => [item.id, item.died]),
+  );
+  const people = items.filter(
+    (item) => item.kind === "birth" && (filter.deceased || !item.deceased),
+  );
+  return sortDates(people, sort).flatMap((person) => {
+    const all: Marriage[] = weddings.flatMap((wedding) => {
+      const own = wedding.people.indexOf(person.id);
+      if (own < 0) return [];
+      const other = 1 - own;
+      return [
+        {
+          wedding,
+          partner: wedding.names[other],
+          partnerGone: wedding.gone[other],
+          partnerDied: deathDates.get(wedding.people[other]) ?? "",
+        },
+      ];
+    });
+    const current = all.filter((m) => !m.wedding.divorced);
+    // A deceased person was widowed only if the partner certainly died first.
+    // Missing dates and the same day count as married.
+    const outlived = (m: Marriage) =>
+      m.partnerGone &&
+      (!person.deceased || definitelyBefore(m.partnerDied, person.died));
+    const status: PersonRow["status"] = current.some((m) => !outlived(m))
+        ? "married"
+        : current.length
+          ? "widowed"
+          : all.length
+            ? "divorced"
+            : "";
+    const marriages = all.filter((m) => filter.divorced || !m.wedding.divorced);
+    const matches =
+      !q ||
+      [person.names[0], ...marriages.map((m) => m.partner)].some((name) =>
+        name.toLocaleLowerCase().includes(q),
+      );
+    return matches ? [{ person, marriages, status }] : [];
+  });
+}
+
+/**
+ * Whole years a marriage has lasted: until today, or until the first partner
+ * died. Null when a date is incomplete, and for divorces, which have no date.
+ */
+export function marriageYears(
+  { person }: PersonRow,
+  { wedding, partnerGone, partnerDied }: Marriage,
+  today: string,
+): number | null {
+  if (wedding.divorced || !hasDay(wedding)) return null;
+  const deaths = [
+    ...(person.deceased ? [person.died] : []),
+    ...(partnerGone ? [partnerDied] : []),
+  ];
+  if (deaths.some((date) => date.length !== 10)) return null;
+  const end = deaths.sort()[0] ?? today;
+  return end < wedding.date ? null : yearsBetween(wedding.date, end);
+}
+
+/**
+ * The first day after `after` with a birthday or anniversary, as YYYY-MM-DD.
+ * A day of "00" includes the whole month. Null when nothing follows.
+ */
+export function nextEventDay(items: FamilyDate[], after: string): string | null {
+  const dated = items.filter(hasDay);
+  if (!dated.length) return null;
+  let year = Number(after.slice(0, 4));
+  let month = Number(after.slice(5, 7));
+  // Every date recurs yearly, from its own year onwards.
+  const last = Math.min(
+    9999,
+    Math.max(year, ...dated.map((item) => Number(item.date.slice(0, 4)))) + 1,
+  );
+  while (year <= last) {
+    for (const { day } of monthOccurrences(dated, year, month)) {
+      const iso = isoDay(year, month, day);
+      if (iso > after) return iso;
+    }
+    if (month === 12) {
+      month = 1;
+      year++;
+    } else month++;
+  }
+  return null;
 }

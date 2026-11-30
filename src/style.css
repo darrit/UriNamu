@@ -2283,6 +2283,10 @@ aside .nav {
   color: #19271e;
   font-weight: 600;
 }
+.calendar-day.marked {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: #223027;
+}
 .calendar-entry {
   justify-content: flex-start;
   text-align: left;
@@ -2300,6 +2304,9 @@ aside .nav {
 }
 .calendar-entry.wedding svg {
   color: #d4b36a;
+}
+.calendar-entry.death svg {
+  color: #b7a9c9;
 }
 .calendar-entry.divorced strong {
   color: #a9ad9f;
@@ -2346,35 +2353,50 @@ aside .nav {
   margin-top: 8px;
 }
 .calendar-list {
-  padding: 0 34px 28px;
-}
-.calendar-list section {
-  margin-top: 24px;
-}
-.calendar-list h2 {
-  font-size: 16px;
-  margin-bottom: 10px;
+  padding: 0 34px 20px;
 }
 .calendar-list table {
   width: 100%;
+  margin-top: 10px;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
 .calendar-list th,
 .calendar-list td {
   text-align: left;
-  padding: 7px 10px;
+  vertical-align: top;
+  padding: 3px 8px;
   border-bottom: 1px solid var(--line);
 }
 .calendar-list th {
+  position: sticky;
+  top: 0;
+  background: #101613;
   font-size: 10px;
   font-weight: 500;
   color: var(--muted);
 }
+.calendar-list tbody tr:hover {
+  background: #18221c;
+}
+.calendar-list td,
+.calendar-line {
+  line-height: 18px;
+}
+.calendar-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-height: 18px;
+}
 .calendar-list td button {
   border: 0;
+  border-radius: 3px;
   background: transparent;
-  padding: 3px 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
   text-align: left;
   justify-content: flex-start;
 }

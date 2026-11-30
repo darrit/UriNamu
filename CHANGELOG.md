@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 — 2026-11-30
+
+- Show the date overview as one compact table with a row per person: birth date, age, spouse, wedding date, years married, death date and status. For deceased people the status also shows whether they were married, widowed or divorced.
+- Add a "Next date" button to the calendar that jumps to the following birthday, wedding anniversary or death anniversary and marks the day.
+- Show death anniversaries in the calendar and include them in the .ics export, with a filter to turn them off.
+
 ## 0.14.0 — 2026-11-30
 
 - Add a calendar page with a month view and an overview of all birth and wedding dates, filters for deceased people and divorced couples, and search.

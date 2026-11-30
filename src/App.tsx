@@ -417,7 +417,7 @@ export default function App() {
                 query={query}
                 setQuery={setQuery}
                 onOpen={(item) => {
-                  if (item.kind === "birth") {
+                  if (item.kind !== "wedding") {
                     const person = family.members.find((p) => p.id === item.id);
                     if (person) openPerson(person);
                   } else {

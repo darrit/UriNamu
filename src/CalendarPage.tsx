@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CalendarDays,
   CalendarPlus,
   ChevronLeft,
   ChevronRight,
+  SkipForward,
+  Flower2,
   Gift,
   Heart,
   List,
@@ -16,14 +18,17 @@ import {
   filterDates,
   hasDay,
   isoDay,
+  marriageYears,
   monthCells,
   monthOccurrences,
-  sortDates,
+  nextEventDay,
+  personRows,
   yearsBetween,
   type DateFilter,
   type DateSort,
   type FamilyDate,
   type Occurrence,
+  type PersonRow,
 } from "./calendar";
 import type { Family } from "./domain";
 import { dateLabel } from "./dates";
@@ -36,52 +41,79 @@ import { Modal } from "./Modal";
 const filterLabels: [keyof DateFilter, MessageKey][] = [
   ["births", "calShowBirths"],
   ["weddings", "calShowWeddings"],
+  ["deaths", "calShowDeaths"],
   ["deceased", "calShowDeceased"],
   ["divorced", "calShowDivorced"],
 ];
 
+/** Wording and symbol for each kind of date. */
+const kinds = {
+  birth: {
+    icon: Gift,
+    day: "calBirthDay",
+    years: "calBirthYears",
+    summary: "icsBirth",
+  },
+  wedding: {
+    icon: Heart,
+    day: "calWeddingDay",
+    years: "calWeddingYears",
+    summary: "icsWedding",
+  },
+  death: {
+    icon: Flower2,
+    day: "calDeathDay",
+    years: "calDeathYears",
+    summary: "icsDeath",
+  },
+} as const;
+
 function occurrenceLabel({ item, years }: Occurrence) {
-  if (item.kind === "birth")
-    return years ? t("calBirthYears", { count: years }) : t("calBirthDay");
-  return years ? t("calWeddingYears", { count: years }) : t("calWeddingDay");
+  const kind = kinds[item.kind];
+  return years ? t(kind.years, { count: years }) : t(kind.day);
 }
 
-function statusLabel(item: FamilyDate) {
-  return [
-    item.divorced ? t("calStatusDivorced") : "",
-    item.deceased
-      ? t(item.kind === "birth" ? "calStatusDeceased" : "calStatusWidowed")
-      : "",
-  ]
+const statusLabels = {
+  married: "calStateMarried",
+  widowed: "calStateWidowed",
+  divorced: "calStatusDivorced",
+} as const;
+
+/** "Deceased" comes first, followed by the marital status at the time of death. */
+function statusText({ person, status }: PersonRow) {
+  const marital = status ? t(statusLabels[status]) : "";
+  if (!person.deceased) return marital;
+  return [t("calStatusDeceased"), marital.toLocaleLowerCase(getLocale())]
     .filter(Boolean)
     .join(" · ");
 }
 
-/** Current age or years married. Empty when the dates cannot say. */
-function elapsed(item: FamilyDate, today: string) {
-  if (!hasDay(item)) return "";
-  if (item.kind === "birth" && item.deceased)
-    return item.died.length === 10
-      ? t("calAgeAtDeath", { count: yearsBetween(item.date, item.died) })
-      : "";
-  if (item.divorced || item.deceased || item.date > today) return "";
-  return String(yearsBetween(item.date, today));
+/** Year-only dates show the year; unknown dates say so. */
+const dateText = (date: string) => (date ? dateLabel(date) : t("calUnknown"));
+
+/** Current age, or the age at death marked with †. Empty without full dates. */
+function ageText(person: FamilyDate, today: string) {
+  const end = person.deceased ? person.died : today;
+  if (!hasDay(person) || end.length !== 10 || end < person.date) return "";
+  const age = yearsBetween(person.date, end);
+  return person.deceased ? `† ${age}` : String(age);
 }
 
 const icsContent = (family: Family, items: FamilyDate[]) =>
   buildIcs(items, {
     calendarName: t("icsCalendarName", { family: family.name }),
     summary: (item) =>
-      t(item.kind === "birth" ? "icsBirth" : "icsWedding", {
+      t(kinds[item.kind].summary, {
         year: item.date.slice(0, 4),
         // Last, so that braces in a name are never read as a placeholder.
         name: dateTitle(item),
       }),
     description: (item) =>
       [
-        t(item.kind === "birth" ? "icsBornOn" : "icsMarriedOn", {
-          date: dateLabel(item.date),
-        }),
+        item.born ? t("icsBornOn", { date: dateLabel(item.born) }) : "",
+        item.kind === "wedding"
+          ? t("icsMarriedOn", { date: dateLabel(item.date) })
+          : "",
         item.died ? t("icsDiedOn", { date: dateLabel(item.died) }) : "",
         item.divorced ? t("calStatusDivorced") : "",
       ]
@@ -113,6 +145,12 @@ export default function CalendarPage({
     year: now.getFullYear(),
     month: now.getMonth() + 1,
   });
+  /** The day last reached with "next date". */
+  const [marked, setMarked] = useState("");
+  const markedCell = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    markedCell.current?.scrollIntoView({ block: "nearest" });
+  }, [marked]);
   const [exporting, setExporting] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -136,7 +174,8 @@ export default function CalendarPage({
     format(isoDay(2023, 1, 1 + weekStart + i), { weekday: "short" }),
   );
 
-  const step = (delta: number) =>
+  const step = (delta: number) => {
+    setMarked("");
     setShown(({ year, month }) => {
       const index = year * 12 + month - 1 + delta;
       return {
@@ -144,11 +183,36 @@ export default function CalendarPage({
         month: (((index % 12) + 12) % 12) + 1,
       };
     });
+  };
+  /** Choosing a month directly starts "next date" afresh. */
+  const showMonth = (year: number, month: number) => {
+    setMarked("");
+    setShown({ year, month });
+  };
+  // Continue from the marked day. Otherwise start today in the current month,
+  // and at the beginning of any other month.
+  const shownStart = isoDay(shown.year, shown.month, 0);
+  const next = nextEventDay(
+    visible,
+    marked.slice(0, 7) === shownStart.slice(0, 7)
+      ? marked
+      : today.slice(0, 7) === shownStart.slice(0, 7)
+        ? isoDay(now.getFullYear(), now.getMonth() + 1, now.getDate() - 1)
+        : shownStart,
+  );
+  const jumpToNext = () => {
+    if (!next) return;
+    setShown({
+      year: Number(next.slice(0, 4)),
+      month: Number(next.slice(5, 7)),
+    });
+    setMarked(next);
+  };
   const occurrences = monthOccurrences(visible, shown.year, shown.month);
 
   const entry = (occurrence: Occurrence, detailed: boolean) => {
     const { item } = occurrence;
-    const Icon = item.kind === "birth" ? Gift : Heart;
+    const Icon = kinds[item.kind].icon;
     const label = occurrenceLabel(occurrence);
     return (
       <button
@@ -172,49 +236,82 @@ export default function CalendarPage({
     );
   };
 
-  const table = (kind: FamilyDate["kind"]) => {
-    const rows = sortDates(
-      visible.filter((item) => item.kind === kind),
-      sort,
-    );
-    const heading = t(kind === "birth" ? "calBirthDates" : "calWeddingDates");
+  // Each of the three date checkboxes shows or hides its columns.
+  const overview = () => {
+    const rows = personRows(items, filter, query, sort);
+    const columns: MessageKey[] = [
+      "calColName",
+      ...(filter.births ? (["calColBorn"] as const) : []),
+      "calColAge",
+      ...(filter.weddings
+        ? (["calColPartner", "calColMarried", "calColMarriageYears"] as const)
+        : []),
+      ...(filter.deaths ? (["calColDied"] as const) : []),
+      "calColStatus",
+    ];
+    // Several marriages share one row; each keeps its own line in both columns.
+    const lines = (
+      row: PersonRow,
+      content: (marriage: PersonRow["marriages"][number]) => ReactNode,
+    ) =>
+      row.marriages.map((marriage) => (
+        <div className="calendar-line" key={marriage.wedding.id}>
+          {content(marriage)}
+        </div>
+      ));
+    if (!rows.length) return <p>{t("calNoEntries")}</p>;
     return (
-      <section>
-        <h2>
-          {heading} <small>{rows.length}</small>
-        </h2>
-        {rows.length ? (
-          <table aria-label={heading}>
-            <thead>
-              <tr>
-                <th>{t(kind === "birth" ? "calColName" : "calColCouple")}</th>
-                <th>{t("calColDate")}</th>
-                <th>{t(kind === "birth" ? "calColAge" : "calColSince")}</th>
-                <th>{t("calColStatus")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((item) => (
-                <tr key={item.id}>
+      <table aria-label={t("calViewList")}>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column}>{t(column)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.person.id}>
+              <td>
+                <button onClick={() => onOpen(row.person)}>
+                  {dateTitle(row.person)}
+                </button>
+              </td>
+              {filter.births && <td>{dateText(row.person.date)}</td>}
+              <td>{ageText(row.person, today)}</td>
+              {filter.weddings && (
+                <>
                   <td>
-                    <button onClick={() => onOpen(item)}>{dateTitle(item)}</button>
+                    {lines(row, ({ wedding, partner, partnerGone }) => (
+                      <>
+                        <button onClick={() => onOpen(wedding)}>
+                          {partnerGone ? `${partner} †` : partner}
+                        </button>
+                        {wedding.divorced && (
+                          <small>({t("calStatusDivorced")})</small>
+                        )}
+                      </>
+                    ))}
                   </td>
+                  <td>{lines(row, ({ wedding }) => dateText(wedding.date))}</td>
                   <td>
-                    {item.date ? dateLabel(item.date) : t("calUnknown")}
-                    {item.date && !hasDay(item) && (
-                      <small> ({t("calYearOnly")})</small>
-                    )}
+                    {lines(row, (marriage) => {
+                      const years = marriageYears(row, marriage, today);
+                      const ended = row.person.deceased || marriage.partnerGone;
+                      if (years === null) return "–";
+                      return ended ? `† ${years}` : years;
+                    })}
                   </td>
-                  <td>{elapsed(item, today)}</td>
-                  <td>{statusLabel(item)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <p>{t("calNoEntries")}</p>
-        )}
-      </section>
+                </>
+              )}
+              {filter.deaths && (
+                <td>{row.person.deceased ? dateText(row.person.died) : ""}</td>
+              )}
+              <td>{statusText(row)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     );
   };
 
@@ -298,7 +395,7 @@ export default function CalendarPage({
             <select
               aria-label={t("calMonth")}
               value={shown.month}
-              onChange={(e) => setShown({ ...shown, month: Number(e.target.value) })}
+              onChange={(e) => showMonth(shown.year, Number(e.target.value))}
             >
               {monthNames.map((name, i) => (
                 <option key={name} value={i + 1}>
@@ -319,8 +416,9 @@ export default function CalendarPage({
               }}
               onBlur={(e) => {
                 const year = Number(e.target.value);
+                if (year === shown.year) return;
                 if (Number.isInteger(year) && year >= 1 && year <= 9999)
-                  setShown({ ...shown, year });
+                  showMonth(year, shown.month);
                 else e.target.value = String(shown.year);
               }}
             />
@@ -328,11 +426,12 @@ export default function CalendarPage({
               <ChevronRight size={15} />
             </button>
             <button
-              onClick={() =>
-                setShown({ year: now.getFullYear(), month: now.getMonth() + 1 })
-              }
+              onClick={() => showMonth(now.getFullYear(), now.getMonth() + 1)}
             >
               {t("calToday")}
+            </button>
+            <button disabled={!next} onClick={jumpToNext}>
+              <SkipForward size={13} /> {t("calNextDate")}
             </button>
           </div>
           <div className="calendar-grid">
@@ -341,21 +440,23 @@ export default function CalendarPage({
                 {day}
               </div>
             ))}
-            {monthCells(shown.year, shown.month, weekStart).map((day, i) => (
-              <div
-                key={i}
-                className={`calendar-day${day ? "" : " outside"}${
-                  day && isoDay(shown.year, shown.month, day) === today
-                    ? " today"
-                    : ""
-                }`}
-              >
-                {day && <span className="calendar-number">{day}</span>}
-                {occurrences
-                  .filter((occurrence) => occurrence.day === day)
-                  .map((occurrence) => entry(occurrence, false))}
-              </div>
-            ))}
+            {monthCells(shown.year, shown.month, weekStart).map((day, i) => {
+              const iso = day ? isoDay(shown.year, shown.month, day) : "";
+              return (
+                <div
+                  key={i}
+                  ref={iso && iso === marked ? markedCell : undefined}
+                  className={`calendar-day${day ? "" : " outside"}${
+                    iso === today ? " today" : ""
+                  }${iso && iso === marked ? " marked" : ""}`}
+                >
+                  {day && <span className="calendar-number">{day}</span>}
+                  {occurrences
+                    .filter((occurrence) => occurrence.day === day)
+                    .map((occurrence) => entry(occurrence, false))}
+                </div>
+              );
+            })}
           </div>
           <div className="calendar-agenda">
             {occurrences.length ? (
@@ -389,8 +490,7 @@ export default function CalendarPage({
               <option value="name">{t("calSortName")}</option>
             </select>
           </label>
-          {filter.births && table("birth")}
-          {filter.weddings && table("wedding")}
+          {overview()}
         </div>
       )}
 

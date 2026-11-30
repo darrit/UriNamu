@@ -4,8 +4,11 @@ import {
   dateTitle,
   familyDates,
   filterDates,
+  marriageYears,
   monthCells,
+  nextEventDay,
   monthOccurrences,
+  personRows,
   sortDates,
   yearsBetween,
 } from "../src/calendar";
@@ -58,10 +61,98 @@ describe("Familientermine", () => {
     expect(dateTitle(weddings[0])).toBe("Anna & Ben †");
   });
 
+  it("führt Sterbedaten auch ohne bekannten Tag", () => {
+    const deaths = familyDates({
+      ...family,
+      members: [
+        ...family.members,
+        person("e", "Emil", { born: "1930-05-01", died: "2001-03-02" }),
+        person("f", "Frida", { deceased: true }),
+      ],
+    }).filter((i) => i.kind === "death");
+    expect(deaths.map((i) => [i.id, i.date, i.born])).toEqual([
+      ["b", "2020-01-02", "1958"],
+      ["e", "2001-03-02", "1930-05-01"],
+      ["f", "", ""],
+    ]);
+    expect(monthOccurrences(deaths, 2026, 3).map((o) => o.years)).toEqual([25]);
+  });
+
+  it("fasst jede Person mit Ehen und Status in einer Zeile zusammen", () => {
+    const rows = personRows(items, allDates, "", "name");
+    expect(
+      rows.map((r) => [r.person.id, r.status, r.marriages.map((m) => m.partner)]),
+    ).toEqual([
+      ["a", "widowed", ["Ben"]],
+      ["b", "married", ["Anna"]],
+      ["c", "", []],
+      ["d", "", []],
+    ]);
+    const living = personRows(items, { ...allDates, deceased: false }, "ben");
+    expect(living.map((r) => r.person.id)).toEqual(["a"]);
+    const divorced = familyDates({
+      ...family,
+      unions: [{ ...family.unions[0], status: "separated", marriage: "divorced" }],
+    });
+    const hidden = personRows(divorced, { ...allDates, divorced: false }, "", "name");
+    expect([hidden[0].status, hidden[0].marriages]).toEqual(["divorced", []]);
+  });
+
+  it("unterscheidet beim Tod zwischen verheiratet und verwitwet", () => {
+    const statusOfBen = (anna: Partial<Person>) =>
+      personRows(
+        familyDates({
+          ...family,
+          members: family.members.map((p) => (p.id === "a" ? { ...p, ...anna } : p)),
+        }),
+        allDates,
+      ).find((r) => r.person.id === "b")!.status;
+    // Ben died on 2020-01-02.
+    expect(statusOfBen({ died: "2019-12-31" })).toBe("widowed");
+    expect(statusOfBen({ died: "2019" })).toBe("widowed");
+    expect(statusOfBen({ died: "2021-01-01" })).toBe("married");
+    expect(statusOfBen({ died: "2020-01-02" })).toBe("married");
+    expect(statusOfBen({ died: "2020" })).toBe("married");
+    expect(statusOfBen({ deceased: true })).toBe("married");
+  });
+
+  it("zählt Ehejahre bis heute oder bis zum ersten Todesfall", () => {
+    const years = (list: Family, id = "a") => {
+      const row = personRows(familyDates(list), allDates).find((r) => r.person.id === id)!;
+      return marriageYears(row, row.marriages[0], "2026-11-30");
+    };
+    // Ben died on 2020-01-02, before the 36th wedding anniversary.
+    expect(years(family)).toBe(35);
+    expect(years(family, "b")).toBe(35);
+    const ben = (extra: Partial<Person>): Family => ({
+      ...family,
+      members: family.members.map((p) => (p.id === "b" ? { ...p, ...extra } : p)),
+    });
+    expect(years(ben({ died: "" }))).toBe(42);
+    expect(years(ben({ died: "2020" }))).toBeNull();
+    expect(
+      years({
+        ...family,
+        unions: [{ ...family.unions[0], status: "separated", marriage: "divorced" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("springt zum nächsten Termin, auch über den Jahreswechsel", () => {
+    // Same day for a birthday and a wedding counts as one step.
+    expect(nextEventDay(items, "2026-03-00")).toBe("2026-03-14");
+    expect(nextEventDay(items, "2026-03-14")).toBe("2027-01-02");
+    expect(nextEventDay(items, "2027-01-02")).toBe("2027-02-28");
+    // Before the first date, the search runs on to its original year.
+    expect(nextEventDay(items, "1900-01-00")).toBe("1960-03-14");
+    expect(nextEventDay(filterDates(items, allDates, "dana"), "2026-01-00")).toBeNull();
+  });
+
   it("filtert nach Art, Verstorbenen und Suche", () => {
     expect(filterDates(items, { ...allDates, deceased: false })).toHaveLength(3);
-    expect(filterDates(items, { ...allDates, weddings: false })).toHaveLength(4);
-    expect(filterDates(items, allDates, "ben")).toHaveLength(2);
+    expect(filterDates(items, { ...allDates, weddings: false })).toHaveLength(5);
+    expect(filterDates(items, { ...allDates, deaths: false })).toHaveLength(5);
+    expect(filterDates(items, allDates, "ben")).toHaveLength(3);
   });
 
   it("setzt nur vollständige Daten in den Monat, nie vor dem Ursprungsjahr", () => {
@@ -72,7 +163,8 @@ describe("Familientermine", () => {
       ["wedding", 14, 42],
     ]);
     expect(monthOccurrences(items, 1970, 3)).toHaveLength(1);
-    expect(monthOccurrences(items, 2026, 1)).toHaveLength(0);
+    expect(monthOccurrences(items, 2026, 1).map((o) => o.item.kind)).toEqual(["death"]);
+    expect(monthOccurrences(items, 2026, 4)).toHaveLength(0);
   });
 
   it("zeigt den 29. Februar in anderen Jahren am 28.", () => {
@@ -111,7 +203,8 @@ describe("ICS-Export", () => {
 
   it("schreibt jährliche ganztägige Termine nur für vollständige Daten", () => {
     const ics = build();
-    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(4);
+    expect(ics).toContain("UID:death-b@urinamu\r\n");
     expect(ics).toContain("DTSTAMP:20261130T102030Z\r\n");
     expect(ics).toContain("DTSTART;VALUE=DATE:19600314\r\nDTEND;VALUE=DATE:19600315\r\nRRULE:FREQ=YEARLY\r\n");
     expect(ics).toContain("UID:birth-a@urinamu\r\n");

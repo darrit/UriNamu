@@ -1,4 +1,4 @@
-/** iCalendar (RFC 5545) export of births and wedding days as yearly all-day events. */
+/** iCalendar (RFC 5545) export of births, wedding days and deaths as yearly all-day events. */
 import { anniversary, hasDay, isoDay, type FamilyDate } from "./calendar";
 
 export interface IcsText {
