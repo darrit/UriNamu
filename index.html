@@ -6,7 +6,7 @@
   <meta name="description" data-i18n-content="description" content="UriNamu is an offline desktop family tree app for Windows, macOS and Linux. Keep family stories, photos and relationships on your computer.">
   <meta name="theme-color" content="#142b23">
   <title data-i18n="pageTitle">UriNamu | Your family tree, on your computer</title>
-  <script type="module" src="./downloads.js?v=privacy"></script>
+  <script type="module" src="./downloads.js?v=dates"></script>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <style>
     :root {
@@ -166,6 +166,7 @@
       border-bottom: 1px solid var(--line);
     }
     .feature-list h3 { font-size: 1.45rem; }
+    .feature-list p + p { grid-column: 2; }
     .feature-list p, .download p { color: var(--muted); max-width: 60ch; }
     .download { background: #e7dfce; padding-block: clamp(3rem, 6vw, 5rem); }
     .download .button {
@@ -200,6 +201,7 @@
       .hero-inner { grid-template-columns: 1fr; }
       .tree-plate { max-width: 34rem; }
       .feature-list li { grid-template-columns: 1fr; }
+      .feature-list p + p { grid-column: auto; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -298,11 +300,11 @@
               <text x="329" y="315">Leo Sato</text>
             </g>
             <g fill="#55614d" font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">
-              <text x="112" y="72">19.04.1948</text>
+              <text x="112" y="72" data-i18n="treeDateClara">04/19/1948</text>
               <text x="328" y="72">1946</text>
-              <text x="151" y="197">08.09.1975</text>
+              <text x="151" y="197" data-i18n="treeDateRen">09/08/1975</text>
               <text x="289" y="197">1977</text>
-              <text x="111" y="334">12.02.2006</text>
+              <text x="111" y="334" data-i18n="treeDateMia">02/12/2006</text>
               <text x="329" y="334">2010</text>
             </g>
             <g fill="#9b7543">
@@ -322,7 +324,7 @@
         <h2 id="layouts-title" data-i18n="previewTitle">Try the four tree layouts</h2>
         <p class="intro" data-i18n="previewBody">Move people, pan and zoom a fictional family tree. Each of the four views keeps its own arrangement while you explore.</p>
         <p class="intro" data-i18n="generations">The preview shows three generations. In the app, you can add earlier ancestors and later descendants, with up to 5,000 people per tree.</p>
-        <iframe src="./demo/?v=CLd_vRGB" title="Interactive UriNamu layout preview" data-i18n-title="previewFrame" loading="lazy"></iframe>
+        <iframe src="./demo/?v=BK9w7QXA" title="Interactive UriNamu layout preview" data-i18n-title="previewFrame" loading="lazy"></iframe>
       </div>
     </section>
 
@@ -339,6 +341,10 @@
           <p data-i18n="familyBody">Record parents, children and partnerships, including separations and divorces. Switch between Classic, Horizontal, Tapestry and Chart.</p>
         </li>
         <li>
+          <h3 data-i18n="calendarTitle">Keep family dates in view</h3>
+          <p data-i18n="calendarBody">See birthdays, wedding anniversaries and death anniversaries month by month, and jump from one to the next with “Next date”. The date overview shows each person in one row with birth, wedding and death dates, age, years married and status. Export the anniversaries as an unencrypted .ics file for Google Calendar, Outlook and other calendars. Available starting with UriNamu 0.15.0.</p>
+        </li>
+        <li>
           <h3 data-i18n="storageTitle">Keep trees on your device</h3>
           <p data-i18n="storageBody">Manage separate trees with their own backup histories. Export a PDF when you want to print or share a picture of the tree.</p>
           <p data-i18n="pdfData">PDFs embed unencrypted names, dates and notes by default. Clear the option before export to share only the rendered tree.</p>
@@ -349,7 +355,7 @@
         </li>
         <li>
           <h3 data-i18n="languagesTitle">Use the app in your language</h3>
-          <p data-i18n="languagesBody">Choose German, English or Korean in the app. Japanese is available starting with UriNamu 0.10.0.</p>
+          <p data-i18n="languagesBody">Choose German, English, Japanese or Korean in the app.</p>
         </li>
       </ul>
     </section>
@@ -382,7 +388,7 @@
           <a href="https://github.com/darrit/UriNamu/releases/latest" data-i18n="releaseLink">View release notes and files on GitHub</a>
           · <a href="https://github.com/darrit/UriNamu/blob/master/docs/USER-GUIDE.md" hreflang="en" data-i18n="userGuide">Read the user guide (English only)</a>
         </p>
-        <p class="guide-note" data-i18n="inAppGuide">In the desktop app, open “Guide” in the sidebar for illustrated previews of the main features in your selected language.</p>
+        <p class="guide-note" data-i18n="inAppGuide">In the desktop app, open “Guide” in the sidebar for illustrated previews of the main features in your selected language. Starting with UriNamu 0.15.1, it also explains the calendar step by step.</p>
       </div>
     </section>
     <section class="privacy wrap" id="privacy" aria-labelledby="privacy-title">
@@ -392,7 +398,7 @@
       <p data-i18n="privacyDownloadBody">Your browser requests the latest release information from the GitHub API to show the download buttons. GitHub serves the installer when you select a download.</p>
       <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" data-i18n="privacyGitHub">GitHub privacy statement and contact details</a></p>
       <h3 data-i18n="privacyAppTitle">Preview and desktop app</h3>
-      <p data-i18n="privacyAppBody">The preview uses a fictional family tree. Changes to its layout are held in your browser while the page is open. The installed desktop app stores your family trees, photos and backups on your computer.</p>
+      <p data-i18n="privacyAppBody">The preview uses a fictional family tree. Changes to its layout are held in your browser while the page is open. The installed desktop app stores your family trees, photos and backups on your computer. A calendar file (.ics) that you export is not encrypted. If you import it into an online calendar, the names and dates in it are sent to that provider.</p>
     </section>
   </main>
 
