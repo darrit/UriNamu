@@ -539,7 +539,7 @@ export const de = {
   guideChapterTrees: "Bäume",
   guideChapterKeep: "Bewahren",
   guideChapterPersonBody:
-    "Mitglied hinzufügen steht über der Fläche. Vorname und Nachname sind Pflicht, die Jahre dürfen leer bleiben. Speichern legt das Porträt an. Ziehen verschiebt es, ein Klick setzt es in die Mitte, Doppelklick öffnet das Profil. Foto wählen schneidet das Bild zu; erst Speichern behält es.",
+    "Mitglied hinzufügen steht über der Fläche. Vorname oder Nachname ist Pflicht, die Jahre dürfen leer bleiben. Speichern legt das Porträt an. Ziehen verschiebt es, ein Klick setzt es in die Mitte, Doppelklick öffnet das Profil. Foto wählen schneidet das Bild zu; erst Speichern behält es.",
   guideChapterMenuBody:
     "Rechtsklick auf das Porträt öffnet das Menü. Plus legt Kind, Partner oder Elternplätze an. Als verstorben markieren nimmt das Porträt zurück. Scheidung eintragen erscheint erst bei einer aktiven Partnerschaft. Person entfernen fragt zuerst; die anderen Personen bleiben, den nachfolgenden Baum kannst du extra wählen.",
   guideChapterCanvasBody:
@@ -577,7 +577,7 @@ export const de = {
     "Die Schaltfläche steht über der Fläche, solange die Leiste offen ist. Sie öffnet das Fenster im nächsten Bild.",
   guideStepFormTitle: "Neues Mitglied",
   guideStepFormBody:
-    "So öffnet sich das Fenster, schon zum Ändern, die Felder leer. Pflicht steht nur am Vornamen. Foto wählen ist schon da und schneidet das Bild zu. Unten heißt die Schaltfläche Änderungen speichern. Erst sie legt das Porträt an.",
+    "So öffnet sich das Fenster, schon zum Ändern, die Felder leer. Pflicht steht am Vornamen und am Nachnamen; einer von beiden genügt. Foto wählen ist schon da und schneidet das Bild zu. Unten heißt die Schaltfläche Änderungen speichern. Erst sie legt das Porträt an.",
   guideStepPortraitTitle: "Das Porträt",
   guideStepPortraitBody:
     "Links liegt es still, rechts zieht es. Ziehen verschiebt nur dieses Porträt. Ein Klick setzt es in die Mitte der Fläche. Doppelklick oder Enter öffnet das Profil.",
@@ -731,5 +731,5 @@ export const de = {
   errPhotoMissing: "Ein gespeichertes Foto fehlt. Bitte eine Sicherung wiederherstellen.",
   errEncryptFailed: "Verschlüsselung fehlgeschlagen.",
   errWrongPassword: "Passwort falsch oder Datei beschädigt.",
-  errGivenName: "Bitte einen Vornamen eingeben. Leerzeichen allein genügen nicht.",
+  errGivenName: "Bitte einen Vornamen oder einen Nachnamen eingeben. Leerzeichen allein genügen nicht.",
 } as const;

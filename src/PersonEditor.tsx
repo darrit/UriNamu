@@ -99,6 +99,9 @@ export default function PersonEditor({
     !!partner && !relations.some((u) => u.a === partner || u.b === partner);
   const livePerson = family.members.find((x) => x.id === p.id) ?? p;
   const names = nameInputs(p);
+  // One of the two names is required; the other may stay empty.
+  const givenRequired = editing && !names.lastName.trim();
+  const surnameRequired = editing && !names.firstName.trim();
   const changeName = (key: "firstName" | "lastName", value: string) => {
     const next = { ...names, [key]: value };
     setP((x) => ({
@@ -121,8 +124,9 @@ export default function PersonEditor({
         onSubmit={async (e) => {
           e.preventDefault();
           setError("");
-          // The browser's "required" check accepts a field that holds only spaces.
-          if (!names.firstName.trim()) {
+          // A given name or a surname is enough. The browser's "required" check
+          // accepts fields that hold only spaces, so check them here.
+          if (!names.firstName.trim() && !names.lastName.trim()) {
             setError(t("errGivenName"));
             return;
           }
@@ -204,13 +208,13 @@ export default function PersonEditor({
             <label>
               <span className="field-caption">
                 {t("givenName")}
-                {editing && (
+                {givenRequired && (
                   <span className="required-mark">{t("required")}</span>
                 )}
               </span>
               <input
-                required={editing}
-                aria-required={editing}
+                required={givenRequired}
+                aria-required={givenRequired}
                 maxLength={100}
                 placeholder={t("givenNamePlaceholder")}
                 value={names.firstName}
@@ -218,8 +222,15 @@ export default function PersonEditor({
               />
             </label>
             <label>
-              {t("surname")}
+              <span className="field-caption">
+                {t("surname")}
+                {surnameRequired && (
+                  <span className="required-mark">{t("required")}</span>
+                )}
+              </span>
               <input
+                required={surnameRequired}
+                aria-required={surnameRequired}
                 maxLength={100}
                 placeholder={t("surnamePlaceholder")}
                 value={names.lastName}

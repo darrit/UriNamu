@@ -747,7 +747,12 @@ function GuidePersonForm({
             />
           </label>
           <label>
-            {t("surname")}
+            <span className="field-caption">
+              {t("surname")}
+              {editing && (
+                <span className="required-mark">{t("required")}</span>
+              )}
+            </span>
             <input
               readOnly
               tabIndex={-1}

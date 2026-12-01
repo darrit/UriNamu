@@ -510,7 +510,7 @@ export const en: Catalog = {
   guideNext: "Next",
   guideBeatEmptyTitle: "The first person",
   guideBeatEmptyBody:
-    "When the bar is open, Add member sits above the canvas. A given name and surname are enough. The years can stay empty.",
+    "When the bar is open, Add member sits above the canvas. A given name or a surname is enough. The years can stay empty.",
   guideBeatPersonTitle: "The portrait",
   guideBeatPersonBody:
     "Drag to move this person. A click centers them. Double-click or Enter opens the profile.",
@@ -564,7 +564,7 @@ export const en: Catalog = {
     "The button sits above the canvas while the bar is open. It opens the window in the next picture.",
   guideStepFormTitle: "New member",
   guideStepFormBody:
-    "The window opens ready to edit, with the fields empty. Required sits only on the given name. Choose photo is already there and crops the picture. The button at the bottom reads Save changes. Only that places the portrait.",
+    "The window opens ready to edit, with the fields empty. Required sits on the given name and the surname; one of them is enough. Choose photo is already there and crops the picture. The button at the bottom reads Save changes. Only that places the portrait.",
   guideStepPortraitTitle: "The portrait",
   guideStepPortraitBody:
     "The left one is still, the right one is being dragged. Drag moves only this portrait. A click centers it on the canvas. Double-click or Enter opens the profile.",
@@ -718,5 +718,5 @@ export const en: Catalog = {
   errPhotoMissing: "A stored photo is missing. Please restore a backup.",
   errEncryptFailed: "Encryption failed.",
   errWrongPassword: "Wrong password or damaged file.",
-  errGivenName: "Please enter a given name. Spaces alone are not enough.",
+  errGivenName: "Please enter a given name or a surname. Spaces alone are not enough.",
 };

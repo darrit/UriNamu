@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.4 — 2026-12-01
+
+- Require a given name or a surname when saving a profile; one of the two is enough. Both fields are marked as required while both are empty.
+
 ## 0.15.3 — 2026-11-30
 
 - Require a real given name when saving a profile; spaces alone no longer count.

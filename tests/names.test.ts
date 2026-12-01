@@ -40,4 +40,11 @@ describe("Namen nur aus Leerzeichen", () => {
     expect(() => updatePerson(family({}), { ...blank }, "")).toThrow();
     expect(() => normalize(family({ name: "   " }))).toThrow();
   });
+
+  it("genügen mit nur einem Vornamen oder nur einem Nachnamen", () => {
+    const only = (firstName: string, lastName: string) =>
+      updatePerson(family({}), { ...newPerson(), id: "a", name: "", firstName, lastName }, "").members[0].name;
+    expect(only("Anna", "")).toBe("Anna");
+    expect(only("", "Alt")).toBe("Alt");
+  });
 });
